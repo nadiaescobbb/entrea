@@ -1,84 +1,132 @@
-# Eventia
+# Entrea
 
-Plataforma de gestión de eventos con asignación de cupos sin sobreventa, aunque dos personas se registren en el mismo milisegundo.
+Entrea es una plataforma para descubrir eventos gratuitos e inscribirse en ellos. También permite que organizadores independientes creen sus propios perfiles, publiquen actividades y gestionen las inscripciones.
 
-Desarrollado durante HackLab / Hackathon Corrientes 2026.
+El proyecto nació de una idea sencilla: hacer más fácil encontrar actividades y darles a sus organizadores una herramienta para administrarlas sin depender de terceros.
 
-## El problema
+Actualmente está en desarrollo.
 
-Cuando una actividad tiene cupo limitado y varios usuarios intentan registrarse al mismo tiempo, validar la disponibilidad desde el cliente no alcanza: dos pedidos pueden leer "queda 1 cupo" en simultáneo y los dos van a intentar tomarlo. La solución no es agregar más validaciones en React — es mover la garantía al único lugar donde una operación puede ser realmente atómica: la transacción de base de datos.
+## Qué se puede hacer
 
-Eventia resuelve esto con un trigger en PL/pgSQL (`check_capacity_before_registration`) que verifica y reserva el cupo dentro de la misma transacción SQL en la que se crea el registro. Postgres, no el cliente, es quien decide si hay lugar.
+La plataforma contempla tres tipos de uso:
 
-```sql
--- Ejecuta dentro de la misma transacción del INSERT,
--- así que no hay ventana de tiempo entre "leer cupo" y "reservar cupo"
-create trigger check_capacity_before_registration
-before insert on registrations
-for each row execute function validate_capacity();
-```
+**Participantes**
+- Explorar eventos sin tener una cuenta.
+- Consultar fechas, horarios, ubicaciones y demás información.
+- Registrarse para participar.
+- Cancelar una inscripción y volver a inscribirse si todavía hay cupos.
 
-Sobre esa misma base se apoyan dos decisiones más chicas: un constraint `UNIQUE(activity_id, participant_id)` evita el registro duplicado a nivel de esquema, sin importar qué estado tenga el cliente en ese momento, y las políticas de Row Level Security deciden en el motor —no en el frontend— si un usuario puede mutar un registro que no es suyo.
+**Organizadores**
+- Crear y administrar varios perfiles de organizador.
+- Publicar eventos desde cada perfil.
+- Definir la capacidad de cada evento.
+- Consultar las inscripciones recibidas.
+- Modificar eventos publicados sin perder las inscripciones existentes.
 
-## Capa de datos
+**Administración**
+- Moderar eventos y perfiles.
+- Gestionar el funcionamiento general de la plataforma.
 
-La UI no habla directamente con el SDK de Supabase. Todo pasa por un repository en `src/lib/dataAccess/`, que además traduce los errores crudos de Postgres en estados legibles para la interfaz:
+## Algunas decisiones del proyecto
 
-```ts
-export function mapDatabaseError(error: PostgrestError): AppError {
-  if (error.code === '23505') {
-    return { type: 'ALREADY_REGISTERED', message: 'Ya te encuentras inscripto.' };
-  }
-  if (error.message.includes('capacity_exceeded')) {
-    return { type: 'EVENT_FULL', message: 'No quedan cupos disponibles.' };
-  }
-  return { type: 'UNKNOWN_ERROR', message: 'Ocurrió un error inesperado.' };
-}
-```
+Hay reglas que estamos definiendo desde el principio porque afectan directamente el funcionamiento de Entrea:
 
-Esto significa que un código de error de Postgres nunca llega crudo a un componente: hay una sola función responsable de decidir qué le dice al usuario.
+- Todos los eventos del MVP son gratuitos.
+- Cada evento tiene su propia capacidad.
+- No se puede superar la cantidad de cupos disponibles, incluso cuando varias personas intentan inscribirse al mismo tiempo.
+- Cancelar una inscripción no elimina su historial.
+- Los cambios importantes en un evento publicado deben conservar las inscripciones y contemplar la notificación a los participantes.
+- Los permisos no dependen únicamente de lo que muestra la interfaz: también se controlan desde PostgreSQL mediante Row Level Security (RLS).
 
-## Roles
+## Tecnologías
 
-Los participantes tienen lectura global del catálogo y solo pueden cancelar sus propios registros (`auth.uid() = participant_id`). Los administradores tienen control total sobre creación de actividades y acceso al panel de métricas. Ambos límites están escritos como políticas RLS en la base, no como condicionales en el frontend.
+- React 19
+- TypeScript 5.9
+- Vite 7
+- React Router 7
+- Tailwind CSS 4
+- Supabase y PostgreSQL
+- Supabase Auth
+- TanStack Query 5
+- Zod
+- Vitest
+- Playwright
 
-## Estructura
+## Estructura del proyecto
 
-```
+El código está organizado por funcionalidades para mantener juntas las páginas, componentes y lógica de cada parte de la aplicación.
+
+```text
 src/
-├── types/          # Contratos e interfaces
-├── context/         # AuthContext — sesión y roles
-├── lib/
-│   ├── supabase.ts   # Cliente singleton
-│   └── dataAccess/   # Repository y mapeo de errores
+├── app/
+│   ├── layouts/
+│   ├── providers/
+│   └── router/
 ├── components/
-│   ├── auth/         # Guards de rutas
-│   ├── layout/
-│   └── activities/
-└── pages/
+│   ├── ui/
+│   └── shared/
+├── features/
+│   ├── auth/
+│   ├── users/
+│   ├── organizers/
+│   ├── events/
+│   ├── registrations/
+│   └── admin/
+├── services/
+│   └── supabase/
+├── hooks/
+├── lib/
+├── types/
+├── styles/
+└── main.tsx
+
+docs/
+├── product/
+├── architecture/
+└── security/
+
+supabase/
+├── migrations/
+└── functions/
+
+tests/
+├── e2e/
+└── fixtures/
 ```
 
-## Puesta en marcha
+## Cómo ejecutar el proyecto
+
+Necesitás tener instalado Node.js y npm, además de un proyecto de Supabase.
+
+Cloná el repositorio e instalá las dependencias:
 
 ```bash
-git clone https://github.com/nadiaescobbb/eventia.git
-cd eventia
+git clone https://github.com/nadiaescobbb/entrea.git
+cd entrea
 npm install
 ```
 
-Crear `.env` en la raíz:
+Creá un archivo `.env.local` en la raíz:
 
-```
+```env
 VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
-VITE_SUPABASE_ANON_KEY=tu-anon-key
+VITE_SUPABASE_PUBLISHABLE_KEY=tu-publishable-key
 ```
 
-Ejecutar `supabase/migrations/init.sql` en el SQL Editor de Supabase para crear tablas, triggers y políticas RLS, y luego:
+Iniciá el servidor de desarrollo:
 
 ```bash
 npm run dev
 ```
 
-## Licencia
+Otros comandos disponibles:
 
-MIT. Nadia Escobar, 2026.
+```bash
+npm run build
+npm run test:run
+npm run test:e2e
+```
+
+## Sobre el proyecto
+
+Entrea es un proyecto de portfolio en el que estoy trabajando para desarrollar y poner en práctica decisiones reales de producto y desarrollo: desde el modelo de datos y los permisos hasta la experiencia de uso, la concurrencia y las pruebas.

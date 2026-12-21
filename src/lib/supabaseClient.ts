@@ -1,13 +1,13 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://izwlzlbjjxpqrctvcyfu.supabase.co';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'placeholder_anon_key';
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
 
-if (!supabaseUrl || supabaseUrl === 'https://placeholder.supabase.co') {
-  console.warn('Advertencia: VITE_SUPABASE_URL no está configurado correctamente en el archivo .env');
+if (!supabaseUrl || !supabasePublishableKey) {
+  throw new Error('Faltan las variables de entorno de Supabase')
 }
 
-/**
- * Cliente oficial de Supabase para consumir Auth y la Base de Datos PostgreSQL.
- */
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const supabase = createClient(
+  supabaseUrl,
+  supabasePublishableKey,
+)
