@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha de evento | Entrea</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Colores y tipografías del prototipo de la home */
+:root {
+  --canvas: #EDECEA; --sheet: #FFFFFF; --cutout: #EAE4D7; --crimson: #A8201A;
+  --cobalt: #2A43A6; --sand: #E7C591; --earth: #754C38; --blush: #E5A9B8;
+  --slateink: #2B3042; --charcoal: #1A1A1A;
+  --display: "Montserrat", sans-serif; --body: "Inter", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { background: var(--canvas); color: var(--charcoal); font: 400 17px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--charcoal); outline-offset: 3px; }
+.ancho { max-width: 1280px; margin: 0 auto; padding: 0 16px; }
+main.ancho { padding-bottom: 72px; }
+
+/* Barra de revisión: no es parte del diseño */
+.revision { background: var(--cutout); font-size: 15px; }
+.revision .ancho { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding-block: 8px; }
+.revision select { font: inherit; padding: 6px 8px; min-height: 36px; max-width: 100%; }
+
+/* Cabecera */
+.cabecera { background: var(--canvas); box-shadow: 0 2px 0 var(--canvas); position: sticky; top: 0; z-index: 10; }
+.cabecera .ancho { padding-block: 12px; }
+.tira button, .tira-panel button { background: none; }
+.tira a, .tira-panel a { text-decoration: none; }
+  /* Navegación: una tira de estampillas unidas por el troquelado */
+  .tira { display: flex; min-height: 64px; background: #fff; font-size: 15px; font-weight: 600; }
+  .tira a, .tira button { position: relative; display: flex; align-items: center; justify-content: center; padding: 4px 18px; white-space: nowrap; }
+  .tira-links { display: flex; flex: 1; }
+  .tira > * + *::before, .tira-links a + a::before { content: ""; position: absolute; z-index: 1; left: -3px; top: 0; bottom: 0; width: 6px; background: radial-gradient(circle, #EDECEA 2.4px, transparent 2.9px) center / 6px 11px repeat-y; }
+  .tira-links { position: relative; }
+  .tira .tira-marca { background: #2A43A6; color: #fff; padding: 0 28px; font: 900 24px/1 Montserrat, sans-serif; letter-spacing: -.03em; text-transform: uppercase; }
+  .tira .tira-cuenta { background: #A8201A; color: #fff; padding: 0 24px; font-family: Montserrat, sans-serif; font-weight: 800; }
+  .tira .tira-cuenta:hover { background: #1A1A1A; }
+  .tira .tira-entrar:hover, .tira .tira-menu:hover { background: #EAE4D7; }
+  .tira .tira-menu { display: none; }
+  [data-tono=sand] { --f: #E7C591; --t: #1A1A1A; } [data-tono=blush] { --f: #E5A9B8; --t: #1A1A1A; } [data-tono=earth] { --f: #754C38; --t: #fff; }
+  [data-tono=slateink] { --f: #2B3042; --t: #fff; } [data-tono=charcoal] { --f: #EAE4D7; --t: #1A1A1A; }
+  .tira-links a:hover, .tira-links a[aria-current] { background: var(--f); color: var(--t); }
+  .tira a:focus-visible, .tira button:focus-visible, .tira-panel :focus-visible { outline: 3px solid currentColor; outline-offset: -9px; }
+  #menu { position: absolute; left: 0; right: 0; top: 100%; padding: 0 16px; }
+  .tira-panel { display: grid; background: #fff; max-height: calc(100dvh - 100px); overflow-y: auto; }
+  .tira-panel > * { background: var(--f, #fff); color: var(--t, #1A1A1A); min-height: 60px; padding: 0 28px; display: flex; align-items: center; font: 800 19px/1.2 Montserrat, sans-serif; text-align: left; }
+  @media (max-width: 1199px) {
+    .tira-links, .tira .tira-entrar { display: none; }
+    .tira .tira-cuenta { margin-left: auto; }
+    .tira .tira-menu { display: flex; }
+  }
+  @media (min-width: 640px) { #menu { padding: 0 24px; } }
+  @media (min-width: 1024px) { #menu { padding: 0 32px; } }
+  @media (min-width: 1200px) { #menu { display: none; } }
+  @media (max-width: 639px) { .tira { min-height: 58px; } .tira .tira-marca { padding: 0 20px; font-size: 21px; } .tira .tira-cuenta { padding: 0 14px; } .tira .tira-menu { padding: 0 20px 0 16px; } }
+  .tira-panel .solo-angosto { display: none; background: #A8201A; color: #fff; }
+  @media (max-width: 374px) { .tira .tira-cuenta { display: none; } .tira .tira-menu { margin-left: auto; } .tira-panel .solo-angosto { display: flex; } }
+
+/* Piezas compartidas */
+.boton { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; padding: 12px 20px; background: var(--crimson); color: #fff; font: 800 15px/1.3 var(--display); text-align: center; text-decoration: none; }
+.boton:hover { background: var(--charcoal); }
+.boton.compacto { width: auto; min-height: 44px; font-size: 13px; padding: 8px 14px; }
+.estampilla {
+  --m1: radial-gradient(circle at 0 50%, transparent 4.5px, #000 5px);
+  --m2: radial-gradient(circle at 100% 50%, transparent 4.5px, #000 5px);
+  --m3: radial-gradient(circle at 50% 0, transparent 4.5px, #000 5px);
+  --m4: radial-gradient(circle at 50% 100%, transparent 4.5px, #000 5px);
+  -webkit-mask: var(--m1) left/100% 14px repeat round, var(--m2) right/100% 14px repeat round, var(--m3) top/14px 100% round repeat, var(--m4) bottom/14px 100% round repeat;
+  mask: var(--m1) left/100% 14px repeat round, var(--m2) right/100% 14px repeat round, var(--m3) top/14px 100% round repeat, var(--m4) bottom/14px 100% round repeat;
+  -webkit-mask-composite: source-in; mask-composite: intersect;
+}
+.imagen { position: relative; overflow: hidden; display: grid; place-items: center; }
+.imagen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.imagen .sin-foto { font: 900 clamp(22px, 5vw, 56px)/1 var(--display); text-transform: uppercase; padding: 24px; text-align: center; }
+.crimson { background: var(--crimson); color: #fff; } .cobalt { background: var(--cobalt); color: #fff; }
+.earth { background: var(--earth); color: #fff; } .slateink { background: var(--slateink); color: #fff; }
+.sheet { background: var(--sheet); color: var(--crimson); } .charcoal { background: var(--charcoal); color: #fff; }
+.sand { background: var(--sand); } .blush { background: var(--blush); }
+
+/* Ficha */
+.volver { display: inline-flex; align-items: center; min-height: 44px; margin: 12px 0 16px; padding: 0 18px; background: var(--sheet); font-size: 16px; font-weight: 600; text-decoration: none; }
+.volver:hover { background: var(--charcoal); color: #fff; }
+.ficha { display: grid; gap: 24px; }
+.portada, .participar, .detalle { background: var(--sheet); padding: 24px; min-width: 0; }
+.portada .imagen { aspect-ratio: 4/3; }
+.dia { position: absolute; top: -1px; left: -1px; z-index: 1; background: var(--sheet); color: var(--charcoal); padding: 18px 22px 16px 20px; font-family: var(--display); line-height: 1; }
+.dia b { display: block; font-size: clamp(48px, 7vw, 84px); font-weight: 900; line-height: .85; letter-spacing: -.03em; }
+.dia span { display: block; font-size: 16px; font-weight: 700; margin-top: 10px; }
+.portada .marco { margin-top: 32px; }
+figcaption a { text-decoration: none; font-weight: 600; }
+figcaption a:hover { color: var(--crimson); }
+.cartel { padding: 28px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px; font-family: var(--display); line-height: 1; }
+.cartel b { display: block; font-size: clamp(110px, 20vw, 220px); font-weight: 900; line-height: .8; letter-spacing: -.04em; margin-top: 14px; }
+.cartel span { font-size: clamp(18px, 2.4vw, 26px); font-weight: 800; }
+.cartel.sheet { background: var(--cutout); }
+h1 { font: 900 clamp(30px, 5.2vw, 56px)/1.02 var(--display); letter-spacing: -.02em; text-transform: uppercase; color: var(--crimson); overflow-wrap: break-word; text-wrap: balance; }
+.organiza { margin-top: 16px; font-size: 18px; }
+.resumen { font-size: 20px; line-height: 1.55; margin-top: 32px; max-width: 62ch; }
+.aviso { background: var(--charcoal); color: #fff; padding: 18px 20px; }
+.aviso strong { display: block; font: 900 20px/1.2 var(--display); margin-bottom: 4px; }
+
+h2 { font: 900 26px/1.15 var(--display); letter-spacing: -.01em; }
+.participar { display: grid; gap: 28px; align-content: start; }
+.precio { font: 900 42px/1 var(--display); color: var(--crimson); }
+.precio + p { font-size: 16px; margin-top: 10px; }
+fieldset { border: 0; padding: 0; min-width: 0; }
+legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
+.funcion { display: grid; grid-template-columns: 22px 1fr auto; gap: 2px 12px; align-items: center; padding: 12px; min-height: 68px; background: var(--canvas); margin-bottom: 6px; cursor: pointer; }
+.funcion:has(:checked) { background: var(--cobalt); color: #fff; }
+.funcion:has(:disabled) { cursor: not-allowed; background: none; color: #666; }
+.funcion:has(:focus-visible) { outline: 3px solid var(--charcoal); outline-offset: 2px; }
+.funcion input { width: 20px; height: 20px; accent-color: var(--charcoal); outline: 0; }
+.funcion b { display: block; font-size: 16px; line-height: 1.3; }
+.funcion small, .cupo { font: 400 15px/1.4 var(--body); }
+.cupo { text-align: right; }
+.fecha-unica b { display: block; font-size: 20px; line-height: 1.35; }
+.nota { font-size: 15px; line-height: 1.5; }
+.lugar b { display: block; }
+
+.detalle { display: grid; gap: 48px; }
+.detalle p { max-width: 65ch; }
+.detalle h2 { margin-bottom: 14px; }
+.detalle p + p { margin-top: 12px; }
+.detalle ul { padding-left: 20px; max-width: 62ch; }
+.detalle li + li { margin-top: 6px; }
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.acciones a { display: inline-flex; align-items: center; min-height: 48px; padding: 8px 18px; background: var(--canvas); font-weight: 600; text-decoration: none; }
+.acciones a:hover { background: var(--charcoal); color: #fff; }
+
+.otras { margin-top: 72px; }
+.otras > h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1; text-transform: uppercase; color: var(--crimson); }
+.otras ul { list-style: none; padding: 0; display: grid; gap: 24px; margin-top: 32px; }
+.otras li { display: grid; }
+.tarjeta { display: grid; text-decoration: none; }
+.tarjeta > .estampilla { padding: 16px; display: grid; align-content: start; gap: 16px; }
+.tarjeta .foto { position: relative; height: 220px; overflow: hidden; display: grid; place-items: center; font: 900 24px var(--display); }
+.tarjeta .foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tarjeta .dia { background: inherit; color: inherit; padding: 0 14px 12px 0; }
+.tarjeta .dia b { font-size: 46px; } .tarjeta .dia span { font-size: 14px; margin-top: 7px; }
+.tarjeta .titulo { display: block; font: 800 18px/1.3 var(--display); }
+.tarjeta small { display: block; font-size: 15px; margin-top: 4px; }
+.blanca { background: var(--sheet); }
+
+.pie { background: var(--charcoal); color: #fff; font-size: 15px; }
+.pie .ancho { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 40px; padding-block: 48px; }
+.pie span { font: 900 20px var(--display); text-transform: uppercase; }
+.pie nav { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.pie a { text-decoration: none; } .pie a:hover { color: var(--sand); }
+.pie :focus-visible { outline-color: #fff; }
+
+.fija { position: sticky; bottom: 0; background: var(--sand); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 14px; z-index: 4; }
+.fija p { flex: 1; min-width: 0; font-size: 14px; line-height: 1.35; }
+.fija b { display: block; }
+
+.fija.oculta { visibility: hidden; }
+
+dialog { border: 0; padding: 24px; width: min(440px, calc(100vw - 32px)); margin: auto; color: inherit; }
+dialog::backdrop { background: rgb(26 26 26 / .65); }
+dialog h2 { margin-bottom: 10px; }
+dialog .boton { margin-top: 18px; }
+dialog .cerrar { width: 100%; min-height: 48px; margin-top: 8px; background: var(--canvas); font-weight: 600; }
+
+@media (min-width: 720px) {
+  .ancho { padding-inline: 24px; }
+  .portada, .participar, .detalle { padding: 36px; }
+  .portada .imagen { aspect-ratio: 16/9; }
+  .otras ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+}
+@media (min-width: 1000px) {
+  .ancho { padding-inline: 32px; }
+  .portada, .detalle { padding: 44px; }
+  .ficha { grid-template-columns: minmax(0, 1fr) 400px; gap: 32px; align-items: start; }
+  .aviso { grid-column: 1 / -1; }
+  .lateral { grid-column: 2; grid-row: span 2; position: sticky; top: 100px; }
+  .portada, .detalle { grid-column: 1; }
+  .detalle { margin-top: 0; }
+  .con-aviso .lateral { grid-row: 2 / span 2; }
+  .fija { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header id="cabecera" class="cabecera">
+      <div class="ancho">
+        <div class="marco">
+          <div class="tira estampilla">
+            <a href="home-mejorada.html#inicio" class="tira-marca" aria-label="Entrea, ir al inicio">entrea</a>
+            <nav aria-label="Navegación principal" class="tira-links">
+            <a href="home-mejorada.html#proximas" data-tono="sand" aria-current="true">Actividades</a>
+            <a href="home-mejorada.html#lugares" data-tono="blush">Lugares</a>
+            <a href="home-mejorada.html#agenda-viva" data-tono="earth">Agenda semanal</a>
+            <a href="home-mejorada.html#recorre" data-tono="slateink">Provincias</a>
+            <a href="home-mejorada.html#como-funciona" data-tono="charcoal">Qué es Entrea</a>
+            </nav>
+            <button data-cuenta type="button" class="tira-entrar">Iniciar sesión</button>
+            <button data-cuenta type="button" class="tira-cuenta">Crear cuenta</button>
+            <button id="abrir-menu" type="button" class="tira-menu" aria-expanded="false" aria-controls="menu">Menú</button>
+          </div>
+        </div>
+        <div id="menu" class="marco" hidden>
+          <nav aria-label="Menú" class="tira-panel estampilla">
+            <a href="home-mejorada.html#proximas" data-tono="sand" aria-current="true">Actividades</a>
+            <a href="home-mejorada.html#lugares" data-tono="blush">Lugares</a>
+            <a href="home-mejorada.html#agenda-viva" data-tono="earth">Agenda semanal</a>
+            <a href="home-mejorada.html#recorre" data-tono="slateink">Provincias</a>
+            <a href="home-mejorada.html#como-funciona" data-tono="charcoal">Qué es Entrea</a>
+            <button data-cuenta type="button">Iniciar sesión</button>
+            <button data-cuenta type="button" class="solo-angosto">Crear cuenta</button>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+<main class="ancho">
+  <a class="volver" href="home-mejorada.html#proximas">Volver a las actividades</a>
+  <div id="ficha" class="ficha"></div>
+  <section id="otras" class="otras"></section>
+</main>
+<div id="fija" class="fija" hidden></div>
+<footer class="pie"><div class="ancho"><span>entrea</span>
+  <nav aria-label="Pie de página"><a href="home-mejorada.html#proximas">Actividades</a><a href="home-mejorada.html#agenda-viva">Agenda semanal</a><a href="home-mejorada.html#recorre">Provincias</a><a href="home-mejorada.html#como-funciona">Qué es Entrea</a></nav>
+</div></footer>
+<div class="revision">
+  <div class="ancho">
+    <label for="caso">Para revisar el diseño. Ver con:</label>
+    <select id="caso">
+      <option value="">Evento real</option>
+      <option value="cine">Ejemplo inventado: Varias fechas, inscripción en Entrea</option>
+      <option value="taller">Ejemplo inventado: Recopilado, inscripción externa</option>
+      <option value="muestra">Ejemplo inventado: Recopilado, sin inscripción</option>
+      <option value="percusion">Ejemplo inventado: Cancelado</option>
+    </select>
+  </div>
+</div>
+
+<dialog id="dialogo" aria-labelledby="dialogo-titulo">
+  <h2 id="dialogo-titulo"></h2>
+  <p id="dialogo-texto"></p>
+  <button class="boton" type="button" data-cerrar>Crear cuenta</button>
+  <button class="cerrar" type="button" data-cerrar>Seguir sin cuenta</button>
+</dialog>
+
+<script>
+// Eventos reales de 2027. e: 1 = gratis, 0 = entrada a confirmar. v: última actualización.
+const DATOS = [
+  {"t":"Año Nuevo blanco","c":"Fiestas populares","l":"Santa Rosa de Calamuchita","p":"Córdoba","i":"2027-01-01","h":"00:00","d":"Paseo del Remanso","e":1,"r":"Un brindis bajo las estrellas con música en vivo. La invitación es a ir de blanco.","k":"ano-nuevo-blanco-santa-rosa-de-calamuchita","v":"2026-12-21 21:21"},
+  {"t":"Peña de Año Nuevo","c":"Música","l":"San Javier y Yacanto","p":"Córdoba","i":"2027-01-01","h":"00:30","d":"Plaza de San Javier","e":1,"r":"Grupos musicales en vivo en la plaza, apenas pasada la medianoche.","k":"pena-de-ano-nuevo-san-javier-y-yacanto","v":"2026-12-21 21:21"},
+  {"t":"Fiesta de la Cerveza Artesanal","c":"Fiestas populares","l":"Las Calles","p":"Córdoba","i":"2027-01-02","f":"2027-01-03","h":"19:00","d":"Plaza La Edda","e":1,"r":"Cuarta edición de la fiesta, junto con la apertura de la temporada turística.","k":"fiesta-de-la-cerveza-artesanal-las-calles","v":"2026-12-21 21:21"},
+  {"t":"Festival del Camping Paso Cabral","c":"Música","l":"Las Caleras","p":"Córdoba","i":"2027-01-02","h":"20:00","d":"Camping Paso Cabral","e":1,"r":"Feria, grupos musicales y bailarines.","k":"festival-del-camping-paso-cabral-las-caleras","v":"2026-12-21 21:21"},
+  {"t":"Talleres de verano: oficios, cocina y bordado","c":"Talleres","l":"Gualeguay","p":"Entre Ríos","i":"2027-01-04","f":"2027-02-28","d":"Centros comunitarios","n":"Con inscripción previa","e":1,"r":"Carpintería, bordado, crochet, reciclado y folclore, entre otros. Duran dos meses.","k":"talleres-de-verano-oficios-cocina-y-bordado-gualeguay","v":"2026-12-21 21:21"},
+  {"t":"Colonias de verano","c":"Aire libre","l":"Los 19 departamentos","p":"San Juan","i":"2027-01-05","f":"2027-01-29","h":"08:00","w":[2,3,4,5],"d":"92 predios","n":"Con inscripción previa","e":1,"ho":"Martes a viernes de 8 a 13","r":"Actividades deportivas, recreativas y culturales, con almuerzo incluido.","k":"colonias-de-verano-los-19-departamentos","v":"2026-12-21 21:21"},
+  {"t":"Los Palmeras en la Fiesta Nacional del Lago","c":"Música","l":"Federación","p":"Entre Ríos","i":"2027-01-07","n":"Solo la primera noche es gratis","e":1,"r":"La Gauchita Cumbiera abre la noche y Los Palmeras la cierran. El resto de la fiesta, hasta el domingo 10, es con entrada paga.","k":"los-palmeras-en-la-fiesta-nacional-del-lago-federacion","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Los_Palmeras.jpg/500px-Los_Palmeras.jpg","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Los_Palmeras.jpg/960px-Los_Palmeras.jpg","alt":"Los Palmeras en vivo, en 2022"},"v":"2026-12-21 21:21"},
+  {"t":"Fiesta Nacional de la Fruta Fina","c":"Fiestas populares","l":"El Hoyo","p":"Chubut","i":"2027-01-08","f":"2027-01-09","n":"El domingo 10 se paga","e":1,"r":"Edición número 39 de la fiesta. Las dos primeras jornadas son con ingreso libre.","k":"fiesta-nacional-de-la-fruta-fina-el-hoyo","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Cerro_Pirque_en_Fiesta_Nacional_de_la_Fruta_Fina_2018.jpg/500px-Cerro_Pirque_en_Fiesta_Nacional_de_la_Fruta_Fina_2018.jpg","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Cerro_Pirque_en_Fiesta_Nacional_de_la_Fruta_Fina_2018.jpg/960px-Cerro_Pirque_en_Fiesta_Nacional_de_la_Fruta_Fina_2018.jpg","alt":"La Fiesta Nacional de la Fruta Fina en El Hoyo, en 2018"},"v":"2026-12-21 21:21"},
+  {"t":"Fiesta del Gauchito Gil","c":"Fiestas populares","l":"Paraje Zapallo","p":"Corrientes","i":"2027-01-08","n":"Entrada y almuerzo gratis","e":1,"r":"Más de 20 artistas en vivo en honor al Gauchito Gil, con asado a la estaca y guiso para compartir.","k":"fiesta-del-gauchito-gil-paraje-zapallo","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Gauchito_Gil_-_Mercedes%2C_Ctes._-_panoramio.jpg/500px-Gauchito_Gil_-_Mercedes%2C_Ctes._-_panoramio.jpg","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Gauchito_Gil_-_Mercedes%2C_Ctes._-_panoramio.jpg/960px-Gauchito_Gil_-_Mercedes%2C_Ctes._-_panoramio.jpg","alt":"Puesto con remeras del Gauchito Gil en Mercedes, Corrientes"},"v":"2026-12-21 21:21"},
+  {"t":"Festival del Algarrobo Histórico","c":"Ferias y diseño","l":"Luyaba","p":"Córdoba","i":"2027-01-08","h":"22:00","d":"Plaza José León Torres","e":1,"r":"Feria de artesanos y festival musical.","k":"festival-del-algarrobo-historico-luyaba","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Luyaba.jpg/500px-Luyaba.jpg","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Luyaba.jpg/960px-Luyaba.jpg","alt":"El algarrobo histórico de Luyaba"},"v":"2026-12-21 21:21"},
+  {"t":"Festival del Río y la Luna","c":"Música","l":"Santa Rosa de Calamuchita","p":"Córdoba","i":"2027-01-09","h":"20:00","d":"Paseo del Remanso","e":1,"r":"Una noche de danza, música y comida.","k":"festival-del-rio-y-la-luna-santa-rosa-de-calamuchita","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Foto_a%C3%A9rea_de_Santa_Rosa_de_Calamuchita.jpg/500px-Foto_a%C3%A9rea_de_Santa_Rosa_de_Calamuchita.jpg","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Foto_a%C3%A9rea_de_Santa_Rosa_de_Calamuchita.jpg/960px-Foto_a%C3%A9rea_de_Santa_Rosa_de_Calamuchita.jpg","alt":"Santa Rosa de Calamuchita desde el aire"},"v":"2026-12-21 21:21"},
+  {"t":"Fiesta de la Cerveza","c":"Fiestas populares","l":"San Antonio de Arredondo","p":"Córdoba","i":"2027-01-09","h":"20:00","d":"Costanera","e":1,"r":"Propuesta recreativa y gastronómica en la costanera.","k":"fiesta-de-la-cerveza-san-antonio-de-arredondo","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Rio_San_Antonio_02.jpg/500px-Rio_San_Antonio_02.jpg","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Rio_San_Antonio_02.jpg/960px-Rio_San_Antonio_02.jpg","alt":"El río San Antonio en San Antonio de Arredondo"},"v":"2026-12-21 21:21"},
+  {"t":"Fiesta Nacional del Mate","c":"Ferias y diseño","l":"Quines","p":"San Luis","i":"2027-01-09","d":"Plaza Lafinur","e":0,"r":"Fiesta dedicada al mate y a los artesanos de la madera.","k":"fiesta-nacional-del-mate-quines","v":"2026-12-21 21:21"},
+  {"t":"Teatro comunitario por los 261 años del pueblo","c":"Cine y teatro","l":"San Javier y Yacanto","p":"Córdoba","i":"2027-01-12","h":"18:00","d":"Patio Parroquial","e":1,"r":"Teatro comunitario, bandas en vivo y una muestra fotográfica por el aniversario de San Javier y Yacanto.","k":"teatro-comunitario-por-los-261-anos-del-pueblo-san-javier-y","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/San_Javier_C%C3%B3rdoba.jpg/500px-San_Javier_C%C3%B3rdoba.jpg","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/San_Javier_C%C3%B3rdoba.jpg/960px-San_Javier_C%C3%B3rdoba.jpg","alt":"La iglesia de San Javier y Yacanto"},"v":"2026-12-21 21:21"},
+  {"t":"Fiestas populares de los sábados","c":"Música","l":"Villa Las Rosas","p":"Córdoba","i":"2027-01-02","f":"2027-02-27","h":"21:00","w":[6],"d":"Plaza San Martín","e":1,"r":"Música y baile en la plaza, con sorteos y puestos de comida.","k":"fiestas-populares-de-los-sabados-villa-las-rosas","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Villa_de_Las_Rosas%2C_Feria_Regional_de_Gastronom%C3%ADa_y_Artesan%C3%ADas%2C_C%C3%B3rdoba_03.jpg/500px-Villa_de_Las_Rosas%2C_Feria_Regional_de_Gastronom%C3%ADa_y_Artesan%C3%ADas%2C_C%C3%B3rdoba_03.jpg","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Villa_de_Las_Rosas%2C_Feria_Regional_de_Gastronom%C3%ADa_y_Artesan%C3%ADas%2C_C%C3%B3rdoba_03.jpg/960px-Villa_de_Las_Rosas%2C_Feria_Regional_de_Gastronom%C3%ADa_y_Artesan%C3%ADas%2C_C%C3%B3rdoba_03.jpg","alt":"Feria en la plaza San Martín de Villa Las Rosas"},"v":"2026-12-21 21:21"},
+  {"t":"Fiesta Provincial de la Chopera","c":"Fiestas populares","l":"Santa Fe","p":"Santa Fe","i":"2027-01-16","f":"2027-01-17","d":"Estación Belgrano","e":1,"r":"Edición número 14 de la fiesta que celebra la tradición cervecera de la ciudad. Incluye un concurso.","k":"fiesta-provincial-de-la-chopera-santa-fe","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Interior_Estaci%C3%B3n_Santa_Fe.JPG/500px-Interior_Estaci%C3%B3n_Santa_Fe.JPG","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Interior_Estaci%C3%B3n_Santa_Fe.JPG/960px-Interior_Estaci%C3%B3n_Santa_Fe.JPG","alt":"Interior de la Estación Belgrano, en Santa Fe"},"v":"2026-12-21 21:21"},
+  {"t":"Feria Nacional de Artesanías","c":"Ferias y diseño","l":"Cosquín","p":"Córdoba","i":"2027-01-16","f":"2027-01-31","d":"Plaza San Martín","e":1,"r":"Edición número 60 de la feria Augusto Raúl Cortazar, una de las más antiguas del país. Participan más de 100 artesanos.","k":"feria-nacional-de-artesanias-cosquin","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/FeriadeArtesanias.jpg/500px-FeriadeArtesanias.jpg","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/FeriadeArtesanias.jpg/960px-FeriadeArtesanias.jpg","alt":"La feria de artesanías de Cosquín, en 2015"},"v":"2026-12-21 21:21"},
+  {"t":"Peña del Andariego","c":"Música","l":"San Antonio de Arredondo","p":"Córdoba","i":"2027-01-16","h":"20:00","d":"Predio Los Algarrobos","e":1,"r":"Música popular, danza, comida y puestos de artesanías.","k":"pena-del-andariego-san-antonio-de-arredondo","v":"2026-12-21 21:21"},
+  {"t":"Fiesta de la Cerveza Artesanal","c":"Fiestas populares","l":"Las Rabonas","p":"Córdoba","i":"2027-01-16","h":"21:00","d":"Plaza de los Niños","e":1,"r":"Cerveza artesanal, puestos de comida de la zona y música en vivo.","k":"fiesta-de-la-cerveza-artesanal-las-rabonas","v":"2026-12-21 21:21"},
+  {"t":"Educar Lab: talleres de tecnología","c":"Talleres","l":"Godoy Cruz","p":"Mendoza","i":"2027-01-18","n":"Empiezan ese día. Inscripción previa, cupos limitados","e":1,"dir":"Rafael Cubillos 2110","d":"Sede Godoy Cruz","r":"Capacitaciones en tecnología para jóvenes y adultos, entre ellas robótica y fotografía.","k":"educar-lab-talleres-de-tecnologia-godoy-cruz","v":"2026-12-21 21:21"},
+  {"t":"Fiesta Nacional de la Pera","c":"Fiestas populares","l":"Allen","p":"Río Negro","i":"2027-01-22","f":"2027-01-24","d":"Anfiteatro municipal","e":1,"r":"Tres jornadas de fiesta con entrada libre.","k":"fiesta-nacional-de-la-pera-allen","v":"2026-12-21 21:21"},
+  {"t":"Festival Nacional de la Papa","c":"Música","l":"Villa Dolores","p":"Córdoba","i":"2027-01-22","f":"2027-01-24","s":["2027-01-22","2027-01-24"],"n":"Gratis el viernes 22 y el domingo 24","d":"Teatro Griego y Plaza Mitre","e":1,"r":"El viernes 22 es en el Teatro Griego y el domingo 24 en la Plaza Mitre. El jueves y el sábado se paga.","k":"festival-nacional-de-la-papa-villa-dolores","v":"2026-12-21 21:21"},
+  {"t":"Pago Chico","c":"Música","l":"San Javier y Yacanto","p":"Córdoba","i":"2027-01-22","h":"21:00","d":"Club Deportivo Yacanto","e":1,"r":"Música en vivo y puestos gastronómicos.","k":"pago-chico-san-javier-y-yacanto","v":"2026-12-21 21:21"},
+  {"t":"Peña folclórica","c":"Música","l":"Villa Yacanto","p":"Córdoba","i":"2027-01-23","h":"20:00","d":"Patio Gastronómico","e":1,"r":"Shows de música folclórica en vivo.","k":"pena-folclorica-villa-yacanto","v":"2026-12-21 21:21"},
+  {"t":"Vino Blues","c":"Música","l":"Ciudad de Mendoza","p":"Mendoza","i":"2027-01-26","f":"2027-01-27","d":"Auditorio Ángel Bustelo","e":1,"r":"Parte de los ciclos gratuitos de la temporada de festivales de Mendoza.","k":"vino-blues-ciudad-de-mendoza","v":"2026-12-21 21:21"},
+  {"t":"Encuentro de Poetas con la Gente","c":"Ciencia y charlas","l":"Cosquín","p":"Córdoba","i":"2027-01-27","f":"2027-01-30","d":"Teatro El Alma Encantada","e":1,"r":"Encuentro de poesía durante el Festival de Cosquín. El teatro queda en Pedro Ortiz 779.","k":"encuentro-de-poetas-con-la-gente-cosquin","v":"2026-12-21 21:21"},
+  {"t":"Festival FARO","c":"Música","l":"Rosario","p":"Santa Fe","i":"2027-01-29","f":"2027-01-31","h":"19:00","d":"Parque Urquiza","n":"Con cupo: hay que sacar el QR","e":1,"r":"Tres días de música en vivo. El QR para entrar todavía no está disponible.","k":"festival-faro-rosario","v":"2026-12-21 21:21"},
+  {"t":"Jazz en el Lago","c":"Música","l":"Ciudad de Mendoza","p":"Mendoza","i":"2027-01-29","f":"2027-01-31","d":"Auditorio Ángel Bustelo","e":1,"r":"Parte de los ciclos gratuitos de la temporada de festivales de Mendoza.","k":"jazz-en-el-lago-ciudad-de-mendoza","v":"2026-12-21 21:21"},
+  {"t":"Festival del Rosquete","c":"Fiestas populares","l":"Loreto","p":"Santiago del Estero","i":"2027-01-29","f":"2027-01-31","d":"Parque Fuerza Aérea","e":0,"k":"festival-del-rosquete-loreto","v":"2026-12-21 21:21"},
+  {"t":"Corsos de San Pedro","c":"Fiestas populares","l":"San Pedro de Jujuy","p":"Jujuy","i":"2027-01-30","f":"2027-02-20","s":["2027-01-30","2027-02-05","2027-02-06","2027-02-07","2027-02-08","2027-02-12","2027-02-13","2027-02-19","2027-02-20"],"h":"22:30","d":"Calles del centro","e":1,"r":"Desfilan más de 50 grupos por las calles del centro. El domingo 21 de febrero se entregan los premios.","k":"corsos-de-san-pedro-san-pedro-de-jujuy","v":"2026-12-21 21:21"},
+  {"t":"Festival Nacional de Doma y Folklore","c":"Fiestas populares","l":"Intendente Alvear","p":"La Pampa","i":"2027-01-30","f":"2027-02-06","d":"Club Ferrocarril Oeste","e":0,"k":"festival-nacional-de-doma-y-folklore-intendente-alvear","v":"2026-12-21 21:21"},
+  {"t":"Americanto","c":"Música","l":"Ciudad de Mendoza","p":"Mendoza","i":"2027-02-01","d":"Auditorio Ángel Bustelo","e":1,"r":"Parte de los ciclos gratuitos de la temporada de festivales de Mendoza.","k":"americanto-ciudad-de-mendoza","v":"2026-12-21 21:21"},
+  {"t":"Concurso de la empanada casera","c":"Fiestas populares","l":"La Paz","p":"Córdoba","i":"2027-02-02","h":"22:00","d":"Plaza San Martín","e":1,"r":"Concurso de empanadas caseras, feria de artesanos, música en vivo y baile por el aniversario del pueblo.","k":"concurso-de-la-empanada-casera-la-paz","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/La_Paz_Cordoba_03.jpg/500px-La_Paz_Cordoba_03.jpg","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/La_Paz_Cordoba_03.jpg/960px-La_Paz_Cordoba_03.jpg","alt":"La iglesia de La Paz, en Traslasierra"},"v":"2026-12-21 21:21"},
+  {"t":"Noche de Entre Ríos en la Fiesta de la Artesanía","c":"Ferias y diseño","l":"Colón","p":"Entre Ríos","i":"2027-02-04","n":"Solo la primera noche es gratis","e":1,"r":"Tocan Los Nocheros y la Banda de Música de la Policía de Entre Ríos. Las demás noches son con entrada paga.","k":"noche-de-entre-rios-en-la-fiesta-de-la-artesania-colon","v":"2026-12-21 21:21"},
+  {"t":"Fiesta Nacional del Girasol","c":"Fiestas populares","l":"Carlos Casares","p":"Buenos Aires","i":"2027-02-05","f":"2027-02-07","d":"Parque San Martín","e":1,"r":"Los Caligaris, Amar Azul y La K'onga están en la grilla. Las tres jornadas son con entrada libre.","k":"fiesta-nacional-del-girasol-carlos-casares","v":"2026-12-21 21:21"},
+  {"t":"Festival de la Balada","c":"Música","l":"Amboy","p":"Córdoba","i":"2027-02-05","h":"19:00","d":"Balneario de Amboy","e":1,"r":"Shows en vivo, buffet y feria. El estacionamiento se paga.","k":"festival-de-la-balada-amboy","v":"2026-12-21 21:21"},
+  {"t":"Festival de Jazz","c":"Música","l":"San Javier y Yacanto","p":"Córdoba","i":"2027-02-05","h":"21:00","d":"Anfiteatro Municipal","e":1,"r":"Música en vivo y feria gastronómica.","k":"festival-de-jazz-san-javier-y-yacanto","v":"2026-12-21 21:21"},
+  {"t":"Carnaval de Lincoln","c":"Fiestas populares","l":"Lincoln","p":"Buenos Aires","i":"2027-02-06","f":"2027-02-13","s":["2027-02-06","2027-02-07","2027-02-08","2027-02-13"],"e":1,"r":"Cuatro noches de corso: 6, 7, 8 y 13 de febrero.","k":"carnaval-de-lincoln-lincoln","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Cabezudos_en_el_Carnaval_de_Lincoln.jpg/500px-Cabezudos_en_el_Carnaval_de_Lincoln.jpg","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Cabezudos_en_el_Carnaval_de_Lincoln.jpg/960px-Cabezudos_en_el_Carnaval_de_Lincoln.jpg","alt":"Cabezudos en el Carnaval de Lincoln, en 2011"},"v":"2026-12-21 21:21"},
+  {"t":"Eclipse anular de Sol, con préstamo de visores","c":"Ciencia y charlas","l":"Gualjaina","p":"Chubut","i":"2027-02-06","d":"Predio Municipal","n":"Abierto al público","e":0,"r":"Observación coordinada, con información y préstamo de visores homologados. El predio está en Marcelo Dromaz y Av. Benito Fernández.","k":"eclipse-anular-de-sol-con-prestamo-de-visores-gualjaina","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Jos%C3%A9_Luis_Hormaechea-2017.jpg/500px-Jos%C3%A9_Luis_Hormaechea-2017.jpg","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Jos%C3%A9_Luis_Hormaechea-2017.jpg/960px-Jos%C3%A9_Luis_Hormaechea-2017.jpg","alt":"Observación del eclipse anular de 2017 en Chubut"},"v":"2026-12-21 21:21"},
+  {"t":"Festival Alienígena","c":"Ciencia y charlas","l":"Capilla del Monte","p":"Córdoba","i":"2027-02-06","f":"2027-02-13","h":"09:00","n":"Charlas, desfile y música","e":1,"ho":"De 9 a 23","r":"Desfile, premios por disfraces, bandas y conferencias.","k":"festival-alienigena-capilla-del-monte","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Marcianito.JPG/500px-Marcianito.JPG","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Marcianito.JPG/960px-Marcianito.JPG","alt":"Escultura de un marciano en la zona de Capilla del Monte"},"v":"2026-12-21 21:21"},
+  {"t":"Fiesta de la Luz","c":"Fiestas populares","l":"San Antonio de Arredondo","p":"Córdoba","i":"2027-02-06","h":"17:00","d":"Predio Los Algarrobos","e":1,"r":"Celebración religiosa del pueblo, con propuestas artísticas abiertas a visitantes.","k":"fiesta-de-la-luz-san-antonio-de-arredondo","v":"2026-12-21 21:21"},
+  {"t":"Fiesta Nacional del Lago Argentino","c":"Música","l":"El Calafate","p":"Santa Cruz","i":"2027-02-12","f":"2027-02-20","d":"Anfiteatro del Bosque","e":0,"r":"Nueve días de música en el centenario de El Calafate.","k":"fiesta-nacional-del-lago-argentino-el-calafate","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Bah%C3%ADa_Redonda_-_El_Calafate.jpg/500px-Bah%C3%ADa_Redonda_-_El_Calafate.jpg","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Bah%C3%ADa_Redonda_-_El_Calafate.jpg/960px-Bah%C3%ADa_Redonda_-_El_Calafate.jpg","alt":"La bahía Redonda, en El Calafate"},"v":"2026-12-21 21:21"},
+  {"t":"Festival del Pejerrey","c":"Fiestas populares","l":"Las Rabonas","p":"Córdoba","i":"2027-02-13","h":"21:00","d":"Playón Comunal","e":1,"r":"Edición número 34, con espectáculos en vivo y patio de comidas.","k":"festival-del-pejerrey-las-rabonas","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Dique_La_Vi%C3%B1a_puerto.jpg/500px-Dique_La_Vi%C3%B1a_puerto.jpg","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Dique_La_Vi%C3%B1a_puerto.jpg/960px-Dique_La_Vi%C3%B1a_puerto.jpg","alt":"El dique La Viña, en Las Rabonas"},"v":"2026-12-21 21:21"},
+  {"t":"Festival Provincial de la Minería","c":"Ferias y diseño","l":"San Carlos Minas","p":"Córdoba","i":"2027-02-13","h":"21:00","d":"Predio de Deportes","e":1,"r":"Grupos musicales, academias de danza y feria de artesanos y emprendedores.","k":"festival-provincial-de-la-mineria-san-carlos-minas","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/San_Carlos_Minas_02.jpg/500px-San_Carlos_Minas_02.jpg","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/San_Carlos_Minas_02.jpg/960px-San_Carlos_Minas_02.jpg","alt":"La iglesia de San Carlos Minas"},"v":"2026-12-21 21:21"},
+  {"t":"Festival de la Uva y el Vino Patero","c":"Fiestas populares","l":"Angastaco","p":"Salta","i":"2027-02-13","h":"22:00","d":"Complejo Municipal","e":0,"r":"Edición número 30 del festival.","k":"festival-de-la-uva-y-el-vino-patero-angastaco","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Angastaco_Salta.JPG/500px-Angastaco_Salta.JPG","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Angastaco_Salta.JPG/960px-Angastaco_Salta.JPG","alt":"Sembrados en Angastaco, Salta"},"v":"2026-12-21 21:21"},
+  {"t":"Fiesta Nacional de la Confluencia","c":"Música","l":"Neuquén","p":"Neuquén","i":"2027-02-18","f":"2027-02-21","d":"Isla 132","n":"Gratis en el campo general","e":1,"r":"El campo general es gratis. El sector preferencial se paga.","k":"fiesta-nacional-de-la-confluencia-neuquen","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Neuquen_-_Rio_Limay_-_Paseo_de_la_Costa_01.jpg/500px-Neuquen_-_Rio_Limay_-_Paseo_de_la_Costa_01.jpg","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Neuquen_-_Rio_Limay_-_Paseo_de_la_Costa_01.jpg/960px-Neuquen_-_Rio_Limay_-_Paseo_de_la_Costa_01.jpg","alt":"El Paseo de la Costa, junto al río Limay, en Neuquén"},"v":"2026-12-21 21:21"},
+  {"t":"Peña en la caravana","c":"Música","l":"San Javier y Yacanto","p":"Córdoba","i":"2027-02-20","h":"21:00","d":"Plaza principal","e":1,"r":"Música en vivo y puestos gastronómicos.","k":"pena-en-la-caravana-san-javier-y-yacanto","v":"2026-12-21 21:21"},
+  {"t":"Fiesta Nacional del Peón Viñador","c":"Fiestas populares","l":"Villa Unión","p":"La Rioja","i":"2027-02-20","e":0,"k":"fiesta-nacional-del-peon-vinador-villa-union","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Villa_Uni%C3%B3n%2C_Departamento_Coronel_Felipe_Varela.jpg/500px-Villa_Uni%C3%B3n%2C_Departamento_Coronel_Felipe_Varela.jpg","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Villa_Uni%C3%B3n%2C_Departamento_Coronel_Felipe_Varela.jpg/960px-Villa_Uni%C3%B3n%2C_Departamento_Coronel_Felipe_Varela.jpg","alt":"Viñedos de Villa Unión, La Rioja"},"v":"2026-12-21 21:21"},
+  {"t":"Cierre de los carnavales","c":"Fiestas populares","l":"La Higuera","p":"Córdoba","i":"2027-02-27","h":"21:00","e":1,"d":"Plaza central","r":"Comparsas, murgas, feriantes y música en vivo para despedir la temporada.","k":"cierre-de-los-carnavales-la-higuera","v":"2026-12-21 21:21"},
+  {"t":"Gimnasia en los parques","c":"Aire libre","l":"San Miguel de Tucumán","p":"Tucumán","i":"2027-01-04","f":"2027-02-26","w":[1,2,3,4],"d":"9 de Julio, Avellaneda y otras sedes","e":1,"ho":"Lunes a jueves de 19:30 a 20:30, según la sede","n":"Temporada de verano","r":"Clases al aire libre en el Parque 9 de Julio, el Parque Avellaneda, la Plaza San Martín y el Complejo Ledesma.","k":"gimnasia-en-los-parques-san-miguel-de-tucuman","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Parque_9_de_Julio_Tucuman.JPG/500px-Parque_9_de_Julio_Tucuman.JPG","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Parque_9_de_Julio_Tucuman.JPG/960px-Parque_9_de_Julio_Tucuman.JPG","alt":"El lago del Parque 9 de Julio, en Tucumán"},"v":"2026-12-21 21:21"},
+  {"t":"Talleres de verano en 250 espacios","c":"Talleres","l":"Toda la provincia","p":"Tucumán","i":"2027-01-04","f":"2027-02-26","e":0,"r":"Más de 500 talleres recreativos, deportivos y culturales durante enero y febrero.","k":"talleres-de-verano-en-250-espacios-toda-la-provincia","v":"2026-12-21 21:21"},
+  {"t":"Goya en Buenos Aires","c":"Muestras","l":"CABA","p":"CABA","i":"2026-09-22","f":"2027-01-17","d":"Museo Nacional de Bellas Artes","e":1,"dir":"Av. del Libertador 1473","w":[2,3,4,5,6,0],"ho":"Martes a viernes de 11 a 19:30, sábados y domingos desde las 10","n":"Contribución voluntaria","r":"Dos tapices de gran formato, \"La cometa\" y \"La gallina ciega\", de las Colecciones Reales de España.","k":"goya-en-buenos-aires-caba","x":["2027-01-01"],"foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/La_gallina_ciega_%28cart%C3%B3n_restaurado%29_por_Francisco_de_Goya.jpg/500px-La_gallina_ciega_%28cart%C3%B3n_restaurado%29_por_Francisco_de_Goya.jpg","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/La_gallina_ciega_%28cart%C3%B3n_restaurado%29_por_Francisco_de_Goya.jpg/960px-La_gallina_ciega_%28cart%C3%B3n_restaurado%29_por_Francisco_de_Goya.jpg","alt":"La gallina ciega, el cartón que pintó Goya para el tapiz"},"v":"2026-12-21 21:21"},
+  {"t":"Rómulo Macciò. La pintura como destino","c":"Muestras","l":"CABA","p":"CABA","i":"2026-11-07","f":"2027-02-14","d":"Museo Nacional de Bellas Artes","e":1,"dir":"Av. del Libertador 1473","w":[2,3,4,5,6,0],"ho":"Martes a viernes de 11 a 19:30, sábados y domingos desde las 10","n":"Contribución voluntaria","r":"Más de 50 obras del pintor argentino, hechas entre 1960 y 2016.","k":"romulo-maccio-la-pintura-como-destino-caba","x":["2027-01-01"],"v":"2026-12-21 21:21"},
+  {"t":"Sweet for my sweet: 35 artistas","c":"Muestras","l":"CABA","p":"CABA","i":"2026-12-18","f":"2027-03-06","h":"16:00","d":"Galería Mar Dulce","e":1,"w":[2,3,4,5,6],"ho":"Martes a sábados de 16 a 19","dir":"Uriarte 1490","r":"Muestra colectiva con unos 35 artistas.","k":"sweet-for-my-sweet-35-artistas-caba","v":"2026-12-21 21:21"},
+  {"t":"Premio Nacional a la Trayectoria Artística","c":"Muestras","l":"CABA","p":"CABA","i":"2026-12-11","f":"2027-03-07","d":"Museo Nacional de Bellas Artes","e":1,"dir":"Av. del Libertador 1473","w":[2,3,4,5,6,0],"ho":"Martes a viernes de 11 a 19:30, sábados y domingos desde las 10","n":"Contribución voluntaria","r":"Obras de los 16 artistas reconocidos en las ediciones 2024 y 2026.","k":"premio-nacional-a-la-trayectoria-artistica-caba","x":["2027-01-01"],"foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Museo_Nacional_de_Bellas_Artes_%2812407%29.jpg/500px-Museo_Nacional_de_Bellas_Artes_%2812407%29.jpg","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Museo_Nacional_de_Bellas_Artes_%2812407%29.jpg/960px-Museo_Nacional_de_Bellas_Artes_%2812407%29.jpg","alt":"El Museo Nacional de Bellas Artes, en Buenos Aires"},"v":"2026-12-21 21:21"},
+  {"t":"Festival de Cine del Fin del Mundo","c":"Cine y teatro","l":"Ushuaia","p":"Tierra del Fuego","i":"2027-04-13","f":"2027-04-18","d":"Sala Niní Marshall","e":0,"r":"Festival internacional de cine, con funciones presenciales.","k":"festival-de-cine-del-fin-del-mundo-ushuaia","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Ushuaia_Harbour_%286320134680%29.jpg/500px-Ushuaia_Harbour_%286320134680%29.jpg","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Ushuaia_Harbour_%286320134680%29.jpg/960px-Ushuaia_Harbour_%286320134680%29.jpg","alt":"El puerto de Ushuaia"},"v":"2026-12-21 21:21"},
+  {"t":"Santiago del Estero Film Fest","c":"Cine y teatro","l":"Santiago del Estero","p":"Santiago del Estero","i":"2027-06-21","f":"2027-06-26","e":0,"r":"Décima edición. Selección internacional de películas, formación y charlas con el público.","k":"santiago-del-estero-film-fest-santiago-del-estero","foto":{"src":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Forum_Santiago_del_Estero_2.JPG/500px-Forum_Santiago_del_Estero_2.JPG","grande":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Forum_Santiago_del_Estero_2.JPG/960px-Forum_Santiago_del_Estero_2.JPG","alt":"El Forum de Santiago del Estero de noche"},"v":"2026-12-21 21:21"},
+  {"t":"Fiesta Nacional del Poncho","c":"Ferias y diseño","l":"San Fernando del Valle","p":"Catamarca","i":"2027-07-16","f":"2027-07-25","d":"Predio Ferial Catamarca","e":0,"r":"Edición número 56, con diez días de artesanías textiles, música y comida.","k":"fiesta-nacional-del-poncho-san-fernando-del-valle","v":"2026-12-21 21:21"},
+  {"t":"FED, Feria de Editores","c":"Ferias y diseño","l":"CABA","p":"CABA","i":"2027-08-13","f":"2027-08-15","h":"14:00","d":"Centro de Convenciones","e":1,"r":"Editoriales independientes, charlas y actividades durante tres días.","k":"fed-feria-de-editores-caba","v":"2026-12-21 21:21"},
+  {"t":"Fiesta del Gauchito Gil en Posadas","c":"Fiestas populares","l":"Posadas","p":"Misiones","i":"2027-01-08","d":"Santuario de Urquiza y 113","e":0,"r":"La celebración de este año se suspendió por una tormenta y quien la organiza anunció que se hace el 8 de enero de 2027.","k":"fiesta-del-gauchito-gil-en-posadas-posadas","v":"2026-12-21 21:21"},
+  {"t":"Expo Autos y Motos Clásicas","c":"Aire libre","l":"Resistencia","p":"Chaco","i":"2027-01-10","h":"18:00","ho":"De 18 a 22","d":"Paseo de Artistas y Artesanos","dir":"Carlos Pellegrini y Av. Laprida","e":1,"r":"Vehículos clásicos en el paseo de los artesanos. Es parte de Verano en el Paseo, con actividades gratuitas durante enero y febrero.","k":"expo-autos-y-motos-clasicas-resistencia","v":"2026-12-21 21:34"},
+  {"t":"Kochobo Carnaval","c":"Fiestas populares","l":"Resistencia","p":"Chaco","i":"2027-01-17","h":"18:00","ho":"De 18 a 22","d":"Paseo de Artistas y Artesanos","dir":"Av. Laprida 100","e":1,"r":"Una tarde de carnaval con música, shows, concursos, talleres y puestos de emprendedores.","k":"kochobo-carnaval-resistencia","v":"2026-12-21 21:34"}
+];
+const PROVINCIAS = ["Buenos Aires","CABA","Catamarca","Chaco","Chubut","Córdoba","Corrientes","Entre Ríos","Formosa","Jujuy","La Pampa","La Rioja","Mendoza","Misiones","Neuquén","Río Negro","Salta","San Juan","San Luis","Santa Cruz","Santa Fe","Santiago del Estero","Tierra del Fuego","Tucumán"];
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const DIAS = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const aFecha = (s) => { const [a, m, d] = s.split("-").map(Number); return new Date(a, m - 1, d); };
+const aTexto = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const sumar = (s, n) => { const d = aFecha(s); d.setDate(d.getDate() + n); return aTexto(d); };
+// La agenda arranca el 1 de enero de 2027. Desde ese día usa la fecha real.
+const HOY = [aTexto(new Date()), "2027-01-01"].sort().pop();
+const fin = (e) => e.f || e.i;
+const ocurre = (e, s) => (e.x || []).includes(s) ? false : e.s ? e.s.includes(s) : e.i <= s && s <= fin(e) && (!e.w || e.w.includes(aFecha(s).getDay()));
+// Primera fecha del evento entre dos días, o null
+function proxima(e, desde, hasta) {
+  let s = e.i > desde ? e.i : desde;
+  const tope = hasta && hasta < fin(e) ? hasta : fin(e);
+  for (; s <= tope; s = sumar(s, 1)) if (ocurre(e, s)) return s;
+  return null;
+}
+// Muestras, colonias y talleres: duran semanas y no son "de un día"
+const larga = (e) => !e.s && !(e.w && e.w.length === 1) && (aFecha(fin(e)) - aFecha(e.i)) / 864e5 > 10;
+const diaMes = (s) => `${+s.slice(8)} de ${MESES[+s.slice(5, 7) - 1]}`;
+const conDia = (s) => `${DIAS[aFecha(s).getDay()]} ${diaMes(s)}`;
+const mayus = (t) => t[0].toUpperCase() + t.slice(1);
+function cuando(e) {
+  if (e.s && e.s.length > 2) return `${e.s.length} noches, hasta el ${diaMes(e.s.at(-1))}`;
+  if (e.s) return `${mayus(e.s.map((s) => `${DIAS[aFecha(s).getDay()]} ${+s.slice(8)}`).join(" y "))} de ${MESES[+e.i.slice(5, 7) - 1]}`;
+  if (!e.f) return mayus(conDia(e.i));
+  if (e.w && e.w.length === 1) return `Todos los sábados hasta el ${diaMes(e.f)}`;
+  if (e.i < HOY) return `Hasta el ${diaMes(e.f)}`;
+  if (sumar(e.i, 1) === e.f) return `${+e.i.slice(8)} y ${diaMes(e.f)}`;
+  return e.i.slice(5, 7) === e.f.slice(5, 7) ? `Del ${+e.i.slice(8)} al ${diaMes(e.f)}` : `Del ${diaMes(e.i)} al ${diaMes(e.f)}`;
+}
+const actualizado = (v) => `Actualizado el ${diaMes(v.slice(0, 10))} de ${v.slice(0, 4)} a las ${v.slice(11)}`;
+const EVENTS = DATOS.filter((e) => proxima(e, HOY));
+
+const COLOR = { 'Aire libre': 'sand', 'Música': 'cobalt', 'Talleres': 'earth', 'Ferias y diseño': 'blush', 'Cine y teatro': 'crimson', 'Ciencia y charlas': 'slateink', 'Fiestas populares': 'sheet', 'Muestras': 'charcoal' };
+
+// Casos inventados: sirven para probar inscripciones y cancelaciones
+const EVENTOS = {
+  cine: {
+    titulo: 'Cine cuyano bajo las estrellas', categoria: 'Cine', color: 'crimson',
+    foto: 'https://lh3.googleusercontent.com/aida/ALJJyrBUtPOah7Z8ACoLK7delp9ncz0wYaOjlRrsqcyTkPMSpcSqpZ0Wl08OMP3zGzSwNZ7LEl4zRNWL7xYVMy0P11szNrvY_bGQrAGo8YttGPKDsxVzUuyPU8kHZ2l9-ac7pLosqdV4ID6ISzM1Sg4Dur3cKT9iA05rlab742WMIBvJMHvPoyV9O7moISz2VOF5Uxy8VlBhlK73NOz6VQLURKcQg21E5-VD_f_ENgcXfrkyLNljpWI8Pil9go3E5S90', alt: 'Público sentado al aire libre frente a una pantalla de cine, al anochecer',
+    organiza: 'Colectivo Cine al Raso', dia: 17, mes: 'dom ene', cuando: '21:00', ciudad: 'Mendoza',
+    resumen: 'Tres noches de cortos y largometrajes hechos en Cuyo, con charla con sus realizadores al final de cada función.',
+    precio: 'La entrada no tiene costo.', modo: 'entrea',
+    funciones: [
+      { dia: 17, fecha: 'Domingo 17 de enero', hora: '21:00 a 23:30', cupo: 60, libres: 14 },
+      { dia: 24, fecha: 'Domingo 24 de enero', hora: '21:00 a 23:30', cupo: 60, libres: 0 },
+      { dia: 31, fecha: 'Domingo 31 de enero', hora: '21:00 a 23:30', cupo: 60, libres: 41 }
+    ],
+    lugar: 'Anfiteatro del barrio', direccion: 'Calle de ejemplo 1234, Mendoza, Mendoza',
+    descripcion: ['Cada noche tiene un programa distinto: podés venir a una sola función o a las tres. Las películas se proyectan en español.', 'Las puertas abren a las 20:30. La función empieza en horario.'],
+    saber: ['Llevá una manta o una reposera: no hay butacas.', 'El ingreso tiene rampa.', 'Si llueve, la función se reprograma y se avisa por correo a las personas inscriptas.']
+  },
+  taller: {
+    titulo: 'Serigrafía y fanzines', categoria: 'Talleres', color: 'earth',
+    foto: 'https://lh3.googleusercontent.com/aida/ALJJyrDNhpDCCSfhFrFww4-r6hnxN6HrX4J_xd65h1-cEPEodKR0Ky1XK1qc121GzfPiFrqzNGKbYfeV1JLOW8v1b5hlgunK8n9oab7vCn2ZVxQyZQVFIAeF0w-Uj1Fqb3nLyGWfyChsHk9ABWsbUPuUZlCWCr6V8Xbn1EMBD8tcLnZbF0FzgW835mDrDUA14HK0izKVUrCpXnUAw2h_jPotONz8ojjRAl7mxy9UIXKkyCAmYQJ_OEYPFic-OUe0qJ3IsEHpV8cS', alt: 'Personas trabajando con impresiones en un taller de serigrafía',
+    organiza: 'Taller La Prensa', dia: 16, mes: 'sáb ene', cuando: '16:00', ciudad: 'Rosario',
+    resumen: 'Un encuentro para imprimir tu primera serigrafía y armar un fanzine colectivo. No hace falta experiencia.',
+    precio: 'A la gorra: el aporte es voluntario.', modo: 'externa', sitio: 'ejemplo.com',
+    fecha: 'Sábado 16 de enero', hora: '16:00 a 19:00',
+    lugar: 'Taller La Prensa', direccion: 'Pasaje de ejemplo 567, Rosario, Santa Fe',
+    descripcion: ['La primera parte es una demostración de la técnica. Después, cada persona imprime una página que se suma al fanzine del grupo.'],
+    saber: ['Los materiales están incluidos.', 'Llevá ropa que se pueda manchar.', 'A partir de 14 años.'],
+    fuente: 'la agenda pública del taller', revisado: '18 de diciembre de 2026'
+  },
+  muestra: {
+    titulo: 'Muestra fotográfica', categoria: 'Fotografía', color: 'slateink',
+    foto: 'https://lh3.googleusercontent.com/aida/ALJJyrCICHnXqCWIdEuMY-jb4QmBTaf_0lfcUqo7lHuiW1o1Y5GTJyT56OUB5LiXtPNwVFrUsu9kKrD7Rq3hzjLfZiL19wKpBIFLUoO_10qMkOB1mYmziyUuObghYJPVzpRlUSEB8vL1llIwdnfslJmmF0yF1edH4bHcz-PO0MsgzPJp8G981DEEenGAhLLSN_jVzmbTymjUXpcgmnMeyCHKDd8fPEE39v-xEvY83iXBUjVDX4eO3tkx53-tbork', alt: 'Fotografía en blanco y negro de la fachada de un edificio con balcones',
+    organiza: 'Centro cultural de ejemplo', dia: 22, mes: 'vie ene', cuando: 'hasta el 7 de febrero', ciudad: 'Rosario',
+    resumen: 'Fotografías en blanco y negro de fachadas y balcones de Rosario, tomadas por vecinos de la ciudad.',
+    precio: 'La entrada no tiene costo.', modo: 'libre',
+    fecha: 'Del 22 de enero al 7 de febrero', hora: 'Martes a domingo, de 15:00 a 20:00',
+    lugar: 'Centro cultural de ejemplo', direccion: 'Avenida de ejemplo 890, Rosario, Santa Fe',
+    descripcion: ['La muestra ocupa dos salas y se recorre en unos 40 minutos. Podés ir cualquier día dentro del horario de apertura.'],
+    saber: ['La inauguración es el viernes 22 de enero a las 19:00.', 'Los lunes está cerrado.', 'El último ingreso es a las 19:30.'],
+    fuente: 'la agenda cultural del centro', revisado: '19 de diciembre de 2026'
+  },
+  percusion: {
+    titulo: 'Círculo de percusión en el parque', categoria: 'Música', color: 'cobalt',
+    foto: 'https://lh3.googleusercontent.com/aida/ALJJyrBknFPbimq6ycw57FFBGo8iJBvt8Q41yzIj4VmPThWsa3rF2DLLUt47r6ubpOjF-gSkiQrW6bU2Ugx5hGnp9HDshHHrqZo6bwBIYGcxk1YZXyS76N7S8sInYrFcuQzttd59dVQxWXfGJt1XqDT4ZAmDLNtMapOFc8-VSLlFajMSwN2pw-WqVuOiaNe_CqAt92yjVdwdwGxRHPZ1M8rTZwU4-kqVuOa5ycbld0kl2Rb5EP5WCuxJXoALXzUs8FZi570uDg', alt: 'Grupo tocando tambores en un parque frente al público',
+    organiza: 'Tambores del Parque', dia: 9, mes: 'sáb ene', cuando: '19:00', ciudad: 'Córdoba',
+    resumen: 'Una ronda abierta de percusión para tocar o escuchar.',
+    precio: 'La entrada no tiene costo.', modo: 'entrea', cancelado: '20 de diciembre de 2026',
+    fecha: 'Sábado 9 de enero', hora: '19:00 a 21:00',
+    lugar: 'Parque de ejemplo', direccion: 'Córdoba, Córdoba',
+    descripcion: ['La actividad estaba prevista para el sábado 9 de enero.'], saber: []
+  }
+};
+
+const $ = (s) => document.querySelector(s);
+// Todo el texto entra como texto, nunca como HTML.
+function el(tag, attrs, ...hijos) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) if (v !== false && v != null) n.setAttribute(k, v === true ? '' : v);
+  n.append(...hijos.flat().filter((h) => h != null && h !== false));
+  return n;
+}
+
+const numero = (ev, dia) => el('span', { class: 'dia' }, el('b', {}, dia), el('span', {}, ev.mes));
+function foto(ev, alt) {
+  if (!ev.foto) return null;
+  const img = el('img', { alt });
+  img.addEventListener('error', () => img.remove());
+  img.src = ev.foto;
+  return img;
+}
+// Si no hay foto, o no carga, queda la estampilla de color con la categoría.
+function imagen(ev) {
+  return el('div', { class: 'marco' }, el('div', { class: 'imagen estampilla ' + ev.color },
+    el('span', { class: 'sin-foto', 'aria-hidden': 'true' }, ev.categoria), foto(ev, ev.alt), numero(ev, ev.funciones ? ev.funciones[elegida].dia : ev.dia)));
+}
+function tarjeta(k, ev, fondo) {
+  return el('a', { class: 'tarjeta', href: '#' + k }, el('div', { class: 'estampilla ' + fondo },
+    el('div', { class: 'foto', style: 'background: inherit' }, el('span', { 'aria-hidden': 'true' }, ev.categoria), foto(ev, ''), numero(ev, ev.dia)),
+    el('div', {}, el('span', { class: 'titulo' }, ev.titulo), el('small', {}, `${ev.ciudad}, ${ev.cuando}`))));
+}
+
+let actual, elegida;
+const vigia = new IntersectionObserver(([x]) => { $('#fija').classList.toggle('oculta', x.isIntersecting); }, { rootMargin: '-88px 0px 0px' });
+
+function accion(ev, compacto) {
+  const clase = 'boton' + (compacto ? ' compacto' : '');
+  if (ev.modo === 'externa') return el('a', { class: clase, href: 'https://example.com', target: '_blank', rel: 'noopener noreferrer' }, compacto ? 'Inscribirme' : 'Inscribirme en ' + ev.sitio + '');
+  const b = el('button', { class: clase, type: 'button' }, 'Inscribirme');
+  b.addEventListener('click', inscribir);
+  return b;
+}
+
+function participar(ev) {
+  const partes = [el('div', {}, el('p', { class: 'precio' }, 'Gratis'), el('p', {}, ev.precio))];
+  if (ev.funciones) {
+    partes.push(el('fieldset', {}, el('legend', {}, 'Elegí una fecha'), ev.funciones.map((f, i) => {
+      const radio = el('input', { type: 'radio', name: 'funcion', value: i, disabled: f.libres === 0, checked: i === elegida });
+      radio.addEventListener('change', () => { elegida = i; barra(ev); $('.portada .dia b').textContent = f.dia; });
+      return el('label', { class: 'funcion' }, radio, el('span', {}, el('b', {}, f.fecha), el('small', {}, f.hora)),
+        el('span', { class: 'cupo' }, f.libres ? `Quedan ${f.libres}` : 'Completa'));
+    })));
+  } else {
+    partes.push(el('div', { class: 'fecha-unica' }, el('b', {}, ev.fecha), ev.hora));
+  }
+  partes.push(el('div', { class: 'lugar' }, el('b', {}, ev.lugar), ev.direccion));
+  if (ev.modo === 'libre') partes.push(el('p', {}, el('strong', {}, 'No hace falta inscribirse. '), 'Podés ir directamente.'));
+  else {
+    partes.push(accion(ev));
+    partes.push(el('p', { class: 'nota' }, ev.modo === 'externa'
+      ? 'La inscripción se hace fuera de Entrea, en el sitio de quien organiza. Ahí también se informan los cupos.'
+      : 'Necesitás una cuenta para inscribirte. Si después no podés ir, cancelá y liberás tu lugar.'));
+  }
+  return partes;
+}
+
+function barra(ev) {
+  const caja = $('#fija');
+  caja.hidden = Boolean(ev.cancelado) || ev.modo === 'libre';
+  if (caja.hidden) return;
+  const f = ev.funciones ? ev.funciones[elegida] : ev;
+  caja.replaceChildren(el('p', {}, el('b', {}, f.fecha), f.hora), accion(ev, true));
+}
+
+// Evento real: solo muestra lo que publicó la fuente
+const lugarDe = (e) => e.l === e.p ? e.l : e.l + ', ' + e.p;
+const enCurso = (e) => larga(e) && e.i < HOY;
+function tarjetaReal(e, i) {
+  const d = enCurso(e) ? e.f : proxima(e, HOY);
+  return el('a', { class: 'tarjeta', href: '#' + e.k }, el('div', { class: 'estampilla ' + (i ? COLOR[e.c] : 'blanca') },
+    el('div', { class: 'cartel ' + COLOR[e.c], style: 'padding: 18px' }, el('div', {}, el('span', {}, enCurso(e) ? 'hasta el' : DIAS[aFecha(d).getDay()]), el('b', { style: 'font-size: 96px' }, +d.slice(8)))),
+    el('div', {}, el('span', { class: 'titulo' }, e.t), el('small', {}, cuando(e)), el('small', {}, lugarDe(e)))));
+}
+function fotoReal(e, d) {
+  const f = e.foto;
+  return el('figure', { class: 'marco' }, el('div', { class: 'imagen estampilla ' + COLOR[e.c] },
+    el('img', { src: f.grande, alt: f.alt, style: 'object-position:' + (f.pos || 'center') }),
+    el('span', { class: 'dia' }, enCurso(e) && el('span', { style: 'margin: 0 0 10px' }, 'hasta el'), el('b', {}, +d.slice(8)), el('span', {}, (enCurso(e) ? '' : DIAS[aFecha(d).getDay()].slice(0, 3) + ' ') + MESES[+d.slice(5, 7) - 1].slice(0, 3)))),
+    el('figcaption', { class: 'nota', style: 'margin-top: 12px' }, f.alt));
+}
+function mostrarReal(e) {
+  const vigente = proxima(e, HOY), d = enCurso(e) ? e.f : vigente || e.i;
+  $('#caso').value = '';
+  document.title = e.t + ' | Entrea';
+  $('#ficha').classList.toggle('con-aviso', !vigente);
+  $('#ficha').replaceChildren(...[
+    !vigente && el('div', { class: 'aviso' }, el('strong', {}, 'Este evento ya pasó'), 'Dejamos la ficha para que puedas consultarla.'),
+    el('section', { class: 'portada' },
+      el('h1', {}, e.t), el('p', { class: 'organiza' }, `${e.c} en ${lugarDe(e)}`),
+      e.foto ? fotoReal(e, d) : el('div', { class: 'marco' }, el('div', { class: 'cartel estampilla ' + COLOR[e.c] },
+        el('div', {}, el('span', {}, enCurso(e) ? 'hasta el' : DIAS[aFecha(d).getDay()]), el('b', {}, +d.slice(8))), el('span', {}, MESES[+d.slice(5, 7) - 1]))),
+      e.r && el('p', { class: 'resumen' }, e.r)),
+    el('aside', { class: 'participar lateral', 'aria-label': 'Fecha, lugar y entrada' },
+      el('div', {}, el('p', { class: 'precio' }, e.e ? 'Gratis' : 'Entrada a confirmar'), !e.e && el('p', {}, 'Todavía no se informó si se paga. Consultá antes de ir.')),
+      el('div', { class: 'fecha-unica' }, el('b', {}, cuando(e)), e.ho || (e.h ? 'Desde las ' + e.h : 'Horario a confirmar')),
+      el('div', { class: 'lugar' }, el('b', {}, e.d || 'Lugar a confirmar'), (e.dir ? e.dir + ', ' : '') + lugarDe(e)),
+      e.n && el('p', {}, el('strong', {}, e.n)),
+      el('p', { class: 'nota' }, actualizado(e.v) + '. Las fechas pueden cambiar.')),
+    el('section', { class: 'detalle' }, el('div', {}, el('h2', {}, '¿Organizás este evento?'), el('p', {}, 'Podés pedir administrarlo para corregir los datos o sumar información.'),
+      el('div', { class: 'acciones' }, el('a', { href: '#' + e.k, 'data-reclamo': true }, 'Yo organizo este evento'))))
+  ].filter(Boolean));
+  const orden = EVENTS.filter((x) => x.k !== e.k).sort((a, b) => (b.p === e.p) - (a.p === e.p) || (b.c === e.c) - (a.c === e.c) || proxima(a, HOY).localeCompare(proxima(b, HOY)));
+  $('#otras').replaceChildren(el('h2', {}, 'Más actividades'), el('ul', {}, orden.slice(0, 2).map((x, i) => el('li', {}, tarjetaReal(x, i)))));
+  $('#fija').hidden = true;
+  vigia.disconnect();
+}
+
+function mostrar() {
+  const clave = decodeURIComponent(location.hash.slice(1));
+  if (!EVENTOS[clave]) return mostrarReal(DATOS.find((e) => e.k === clave) || EVENTS[0]);
+  const id = EVENTOS[location.hash.slice(1)] ? location.hash.slice(1) : 'cine';
+  const ev = actual = EVENTOS[id];
+  elegida = ev.funciones ? ev.funciones.findIndex((f) => f.libres > 0) : 0;
+  $('#caso').value = id;
+  document.title = ev.titulo + ' | Entrea';
+
+  const ficha = $('#ficha');
+  ficha.classList.toggle('con-aviso', Boolean(ev.cancelado));
+  ficha.replaceChildren(...[
+    ev.cancelado && el('div', { class: 'aviso' }, el('strong', {}, 'Este evento se canceló'),
+      `Lo canceló quien lo organiza el ${ev.cancelado}. Las inscripciones quedaron anuladas.`),
+    el('section', { class: 'portada' },
+      el('h1', {}, ev.titulo), el('p', { class: 'organiza' }, `${ev.categoria} en ${ev.ciudad}. Organiza ${ev.organiza}.`),
+      imagen(ev),
+      el('p', { class: 'resumen' }, ev.resumen)),
+    el('aside', { class: 'participar lateral', 'aria-label': 'Fecha, lugar e inscripción' },
+      ev.cancelado
+        ? [el('h2', {}, 'Estaba previsto para'), el('div', { class: 'fecha-unica' }, el('b', {}, ev.fecha), ev.hora),
+           el('div', { class: 'lugar' }, el('b', {}, ev.lugar), ev.direccion), el('a', { class: 'boton', href: 'home-mejorada.html#proximas' }, 'Ver otras actividades')]
+        : participar(ev)),
+    el('section', { class: 'detalle' },
+      el('div', {}, el('h2', {}, 'Sobre la actividad'), ev.descripcion.map((p) => el('p', {}, p))),
+      ev.saber.length > 0 && el('div', {}, el('h2', {}, 'Antes de ir'), el('ul', {}, ev.saber.map((s) => el('li', {}, s)))),
+      el('div', {}, el('h2', {}, ev.fuente ? 'Última actualización' : 'Quién publica'),
+        ev.fuente
+          ? [el('p', {}, `Actualizamos estos datos el ${ev.revisado}.`),
+             el('div', { class: 'acciones' },
+               el('a', { href: '#' + id, 'data-reclamo': true }, 'Yo organizo este evento'))]
+          : el('p', {}, `${ev.organiza} carga y actualiza estos datos.`)))
+  ].filter(Boolean));
+  const otras = Object.entries(EVENTOS).filter(([k, e]) => k !== id && !e.cancelado).slice(0, 2);
+  $('#otras').replaceChildren(el('h2', {}, 'Más actividades'), el('ul', {}, otras.map(([k, e], i) => el('li', {}, tarjeta(k, e, i ? e.color : 'blanca')))));
+  barra(ev);
+  vigia.disconnect();
+  const boton = $('.participar .boton');
+  if (boton) vigia.observe(boton);
+}
+
+function abrir(titulo, texto) {
+  $('#dialogo-titulo').textContent = titulo;
+  $('#dialogo-texto').textContent = texto;
+  $('#dialogo').showModal();
+}
+function inscribir() {
+  const f = actual.funciones ? actual.funciones[elegida] : actual;
+  abrir('Creá tu cuenta para inscribirte', `Vas a reservar un lugar en ${actual.titulo}, ${f.fecha.toLowerCase()}, de ${f.hora}.`);
+}
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-cerrar]')) $('#dialogo').close();
+  if (e.target.closest('[data-cuenta]')) abrir('Entrá a Entrea', 'Para mirar no necesitás cuenta. Sirve para inscribirte o publicar una actividad.');
+  if (e.target.closest('[data-reclamo]')) { e.preventDefault(); abrir('Pedí administrar este evento', 'Necesitás una cuenta y un espacio organizador. El equipo de Entrea revisa cada pedido.'); }
+});
+// Menú en pantallas chicas
+const menuEl = $('#menu'), menuBtn = $('#abrir-menu');
+const abrirMenu = (v) => { menuEl.hidden = !v; menuBtn.setAttribute('aria-expanded', v); menuBtn.textContent = v ? 'Cerrar' : 'Menú'; };
+menuBtn.addEventListener('click', () => abrirMenu(menuEl.hidden));
+document.addEventListener('click', (e) => { if (!menuEl.hidden && (!e.target.closest('#cabecera') || e.target.closest('#menu a, #menu button'))) abrirMenu(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menuEl.hidden) { abrirMenu(false); menuBtn.focus(); } });
+
+$('#caso').addEventListener('change', (e) => { location.hash = e.target.value; });
+window.addEventListener('hashchange', () => { mostrar(); scrollTo(0, 0); });
+mostrar();
+</script>
+</body>
+</html>

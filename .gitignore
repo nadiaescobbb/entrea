@@ -18,6 +18,10 @@ yarn-error.log*
 pnpm-debug.log*
 *.log
 
+# Playwright output
+test-results/
+playwright-report/
+
 # TypeScript build cache
 *.tsbuildinfo
 

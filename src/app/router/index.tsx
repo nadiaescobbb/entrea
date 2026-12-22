@@ -3,10 +3,9 @@ import { createBrowserRouter } from 'react-router'
 import RootLayout from '../layouts/RootLayout'
 import PublicLayout from '../layouts/PublicLayout'
 import AuthLayout from '../layouts/AuthLayout'
+import NotFoundPage from '../NotFoundPage'
 
-import App from '../App'
-import LoginPage from '../../features/auth/pages/LoginPage'
-import RegisterPage from '../../features/auth/pages/RegisterPage'
+import HomePage from '../../features/discovery/pages/HomePage'
 
 export const router = createBrowserRouter([
   {
@@ -17,7 +16,11 @@ export const router = createBrowserRouter([
         children: [
           {
             path: '/',
-            element: <App />,
+            element: <HomePage />,
+          },
+          {
+            path: '*',
+            element: <NotFoundPage />,
           },
         ],
       },
@@ -26,11 +29,17 @@ export const router = createBrowserRouter([
         children: [
           {
             path: '/login',
-            element: <LoginPage />,
+            lazy: async () => ({
+              Component: (await import('../../features/auth/pages/LoginPage'))
+                .default,
+            }),
           },
           {
             path: '/register',
-            element: <RegisterPage />,
+            lazy: async () => ({
+              Component: (await import('../../features/auth/pages/RegisterPage'))
+                .default,
+            }),
           },
         ],
       },

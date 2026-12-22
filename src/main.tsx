@@ -2,6 +2,9 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router'
 import { router } from './app/router'
+import AppProviders from './app/providers/AppProviders'
+import ConfigErrorScreen from './app/ConfigErrorScreen'
+import { envResult } from './shared/lib/env'
 import './styles/index.css'
 
 const rootElement = document.getElementById('root')
@@ -12,6 +15,12 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    {envResult.ok ? (
+      <AppProviders>
+        <RouterProvider router={router} />
+      </AppProviders>
+    ) : (
+      <ConfigErrorScreen problems={envResult.problems} />
+    )}
   </StrictMode>,
 )

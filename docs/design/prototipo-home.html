@@ -1,0 +1,978 @@
+<!DOCTYPE html><html lang="es-AR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrea — Exploración Visual Zine</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: '#DCDCDC',
+            sheet: '#FFFFFF',
+            cutout: '#EAE4D7',
+            crimson: '#A8201A',
+            cobalt: '#2A43A6',
+            sand: '#E7C591',
+            earth: '#754C38',
+            blush: '#E5A9B8',
+            slateink: '#2B3042',
+            charcoal: '#1A1A1A',
+            goldspark: '#E6B83B',
+            skytag: '#2B6CB0',
+            heroblue: '#93AEFF',
+            reel: '#F5F2E8'
+          },
+          fontFamily: {
+            display: ['"Montserrat"', 'sans-serif'],
+            body: ['"Inter"', 'sans-serif'],
+            mono: ['"Space Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&amp;family=Inter:wght@400;500;600;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+  <style>
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .stamp-frame {
+      filter: drop-shadow(0 6px 12px rgba(26, 26, 26, 0.18));
+    }
+    .stamp-cut {
+      -webkit-mask-image:
+        radial-gradient(circle at 0 50%, transparent 4.5px, #000 5px),
+        radial-gradient(circle at 100% 50%, transparent 4.5px, #000 5px),
+        radial-gradient(circle at 50% 0, transparent 4.5px, #000 5px),
+        radial-gradient(circle at 50% 100%, transparent 4.5px, #000 5px);
+      mask-image:
+        radial-gradient(circle at 0 50%, transparent 4.5px, #000 5px),
+        radial-gradient(circle at 100% 50%, transparent 4.5px, #000 5px),
+        radial-gradient(circle at 50% 0, transparent 4.5px, #000 5px),
+        radial-gradient(circle at 50% 100%, transparent 4.5px, #000 5px);
+      -webkit-mask-size: 100% 14px, 100% 14px, 14px 100%, 14px 100%;
+      mask-size: 100% 14px, 100% 14px, 14px 100%, 14px 100%;
+      -webkit-mask-position: left center, right center, center top, center bottom;
+      mask-position: left center, right center, center top, center bottom;
+      -webkit-mask-repeat: repeat-y, repeat-y, repeat-x, repeat-x;
+      mask-repeat: repeat-y, repeat-y, repeat-x, repeat-x;
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-charcoal font-body antialiased selection:bg-crimson selection:text-sheet">
+  <div class="min-h-[1024px] flex flex-col overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- COMPACT NAVIGATION -->
+    <header class="sticky top-0 z-30 bg-sheet shadow-sm">
+      <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 min-h-[64px] py-2 flex items-center justify-between gap-3 sm:gap-6">
+        <div class="flex items-center gap-4 sm:gap-8">
+          <a href="#inicio" class="inline-flex items-baseline gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2">
+            <span class="font-display font-black text-xl tracking-tight text-charcoal uppercase">entrea</span>
+            <span class="font-mono text-[11px] font-bold text-crimson uppercase">AR</span>
+          </a>
+          <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-5 lg:gap-6 text-xs font-semibold uppercase tracking-wide whitespace-nowrap">
+            <a href="#agenda" class="py-1.5 hover:text-crimson transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2">Explorar</a>
+            <a href="#como-funciona" class="py-1.5 hover:text-crimson transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2">Cómo funciona</a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          
+          <button data-auth-trigger="login" type="button" class="hidden sm:inline-flex items-center px-2.5 lg:px-3 py-2 min-h-[40px] text-xs font-semibold text-charcoal whitespace-nowrap hover:text-crimson focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2">Iniciar sesión</button>
+          <button data-auth-trigger="signup" type="button" class="px-3 sm:px-3.5 py-2 min-h-[40px] bg-crimson text-sheet text-xs font-bold uppercase tracking-wide whitespace-nowrap hover:bg-charcoal transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2">Crear cuenta</button>
+        </div>
+      </div>
+      <!-- Mobile quick nav strip -->
+      <nav aria-label="Navegación móvil" class="md:hidden px-4 pb-2.5 flex items-center gap-4 text-[11px] font-semibold uppercase tracking-wide text-charcoal/85">
+        <a href="#agenda" class="py-1 hover:text-crimson focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">Explorar</a>
+        <a href="#como-funciona" class="py-1 hover:text-crimson focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">Cómo funciona</a>
+        <button data-auth-trigger="login" type="button" class="sm:hidden py-1 ml-auto hover:text-crimson focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">Iniciar sesión</button>
+      </nav>
+    </header>
+
+    <main id="inicio" class="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 lg:py-10 flex flex-col gap-5 sm:gap-7 lg:gap-8">
+
+      <!-- 1. FULL-WIDTH PHOTOGRAPHIC HERO (EXACT REFERENCE COMPOSITION) -->
+      <section class="relative aspect-[4/5] sm:aspect-[16/9] lg:aspect-[21/9] stamp-frame">
+        <div class="relative w-full h-full overflow-hidden bg-charcoal stamp-cut">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrASwbZ_UxrfiTfyK4BKsy09WzgqEr5qOIMuvFKbiLv2TA3Oxx-0pak2cF2j-GdtFUpDf30ZNiOL4MkBtWc4WgzPExdauv63EaNZa2-wiLPJviAnpDjMkJxjnR6joqlsLoQZaECECOCOYyP8vjBYXlLCaj6J-47ns3Yz60_gqS87NYXlMkmGrHr3WP3ZyL3PYuSyCWkXB1bP_a7QD8Sq66DpWqwpc2851JXut4UOG4MIe2L8orofr8KubFw8LmpF2pj2OA" alt="Círculo de percusión y encuentro cultural en Córdoba, Argentina" class="w-full h-full object-cover object-center" data-stitch-original-src="25e4781a8c2fb9da===../../images/event_percussion_cordoba.jpg">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" aria-hidden="true"></div>
+          <div class="absolute inset-0 p-6 sm:p-8 lg:p-12 flex flex-col justify-end gap-2">
+            <h1 class="font-display font-black text-[34px] sm:text-[48px] lg:text-[64px] leading-none tracking-tight text-sheet uppercase max-w-4xl">
+              SIEMPRE HAY ALGO<br>QUE DESCUBRIR
+            </h1>
+            <p class="font-display font-extrabold text-xs sm:text-sm tracking-wider uppercase text-sheet mt-1">
+              AGENDA CULTURA: <font color="#93aeff">para enamorarte de este hermoso pais</font></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEARCH & LOCATION STRIP -->
+      <form id="hero-search-form" role="search" class="bg-sheet p-2.5 sm:p-3 grid grid-cols-1 sm:grid-cols-12 gap-2.5 shadow-sm">
+        <input id="hero-search-input" type="search" aria-label="Buscar actividades gratuitas en Argentina" placeholder="Buscar recitales, cine, talleres, ferias o ciudades..." class="sm:col-span-6 lg:col-span-7 bg-canvas/40 border-0 px-4 py-3 min-h-[44px] text-sm text-charcoal placeholder:text-charcoal/65 focus:ring-2 focus:ring-crimson">
+        <select id="hero-location-select" aria-label="Seleccionar ciudad" class="sm:col-span-4 lg:col-span-3 bg-canvas/40 border-0 px-3.5 py-3 min-h-[44px] text-xs font-mono font-bold uppercase text-charcoal focus:ring-2 focus:ring-crimson cursor-pointer">
+          <option value="all">Toda Argentina</option>
+          <option value="CABA">CABA</option>
+          <option value="Córdoba">Córdoba</option>
+          <option value="Rosario">Rosario</option>
+          <option value="Mendoza">Mendoza</option>
+          <option value="Bariloche">Bariloche</option>
+          <option value="Salta">Salta</option>
+          <option value="Tucumán">Tucumán</option>
+          <option value="La Plata">La Plata</option>
+          <option value="Mar del Plata">Mar del Plata</option>
+        </select>
+        <button type="submit" class="sm:col-span-2 bg-crimson text-sheet font-display font-extrabold text-xs uppercase tracking-wider min-h-[44px] px-4 hover:bg-cobalt transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2">
+          Buscar
+        </button>
+      </form>
+
+      <!-- 2. 2×2 EDITORIAL ZINE SPREADS (MATCHING REFERENCE PHOTO) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+
+        <!-- CARD 1 (TOP LEFT): PROPÓSITO (SYNOPSYS-STYLE) -->
+        <article class="lg:col-span-6 bg-sheet p-5 sm:p-7 lg:p-8 flex flex-col justify-between gap-5 shadow-sm relative">
+          <div class="flex items-start justify-between gap-3">
+            <h2 class="font-display font-black text-[28px] sm:text-[34px] leading-none text-crimson uppercase tracking-tight">PROPÓSITO</h2>
+            <div class="text-right leading-tight shrink-0">
+              <span class="block text-[11px] font-bold text-charcoal/75 uppercase">Agenda</span>
+              <span class="block font-display font-extrabold text-sm text-crimson">Entrea AR</span>
+            </div>
+          </div>
+
+          <!-- Center Photo with Colorful Floating Category Tags -->
+          <div class="relative py-4">
+            <div class="aspect-[16/10] sm:aspect-[16/9] stamp-frame">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDxzpAhV__OjhUwjVavB8ETwfjPQ1gNp_7hGLykt7MuYGz2o1fOeMDoSYi6fkppbjSfORLye4PzPQM3k1EfHVmD-LBQH2zokgtmiETUM2yIKx5v-Dwr4HpN60Wr-lagtddx6Dm2Sel6JLqoqHRG2J4_ZZtTkFRFB8mdWFDI0yVKBScaD96OFqZLpFBQPiDUZV38c7c_PoYvzM8fFDbQLLUEoU-VLuXzkhNkTAzDa1hyvhND4_N3RdcaJKwV" alt="Feria callejera y actividades culturales al aire libre" class="w-full h-full object-cover stamp-cut" data-stitch-original-src="24dfe4cfe8c0d3ac===../../uploads/proposito-a9293e.jpg">
+            </div>
+            <!-- Colorful Rectangular Tags echoing reference -->
+            <button type="button" data-cat-pick="Música" class="absolute top-0 left-3 sm:left-1/4 bg-cobalt text-sheet px-3 py-1.5 text-[11px] font-display font-extrabold uppercase tracking-wider shadow hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">MÚSICA</button>
+            <button type="button" data-cat-pick="Ferias y diseño" class="absolute top-0 right-3 sm:right-12 bg-blush text-charcoal px-3 py-1.5 text-[11px] font-display font-extrabold uppercase tracking-wider shadow hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">FERIAS</button>
+            <button type="button" data-cat-pick="Cine y teatro" class="absolute bottom-0 left-3 sm:left-4 bg-crimson text-sheet px-3 py-1.5 text-[11px] font-display font-extrabold uppercase tracking-wider shadow hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charcoal">CINE</button>
+            <button type="button" data-cat-pick="Talleres" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-skytag text-sheet px-3 py-1.5 text-[11px] font-display font-extrabold uppercase tracking-wider shadow hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">TALLERES</button>
+            <button type="button" data-cat-pick="Aire libre" class="absolute bottom-0 right-3 sm:right-6 bg-sand text-charcoal px-3 py-1.5 text-[11px] font-display font-extrabold uppercase tracking-wider shadow hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">AIRE LIBRE</button>
+          </div>
+
+          <div class="flex items-end justify-between gap-4 pt-1">
+            <p class="text-[11px] sm:text-xs font-bold uppercase tracking-wide text-charcoal/85 text-left sm:text-center flex-1 leading-relaxed">
+              Actividades y eventos gratuitos en todo el país — organizadores locales y curaduría editorial reunidos para explorar sin crear cuenta
+            </p>
+            <span class="font-mono text-[11px] text-charcoal/70 shrink-0">PÁG 01</span>
+          </div>
+        </article>
+
+        <!-- CARD 2 (TOP RIGHT): RECORRIDO (LOGLINE COLLAGE-STYLE) -->
+        <article class="lg:col-span-6 bg-sheet p-5 sm:p-7 lg:p-8 flex flex-col justify-between gap-5 shadow-sm relative">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-6 items-center flex-1">
+            <!-- Left Tilted Cutout Paper Note -->
+            <div class="sm:col-span-6 relative pt-2 sm:pt-0">
+              <!-- Red Lightning Bolts SVG -->
+              <svg class="w-8 h-8 text-crimson absolute -top-2 sm:-top-4 right-1 sm:-right-2 z-10 pointer-events-none" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+                <path d="M14 2L6 16h7l-2 14 11-16h-7l3-12z"></path>
+                <path d="M26 5l-5 8h4l-1 8 6-9h-4l2-7z"></path>
+              </svg>
+              <div class="bg-cutout p-5 -rotate-1 sm:-rotate-2 shadow-sm flex flex-col gap-3">
+                <p class="font-display font-extrabold text-xs uppercase leading-snug text-charcoal text-center">
+                  “¿SERÁ QUE TU ME CONOCES?”
+                </p>
+                <div class="aspect-[3/2] stamp-frame">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrA7aYT2cYhVeYv95GFupwgEpA3rtaJVx7ZwUj3neNt5MIqaukv2YQwTTu1GG-4RPdnsTVIpgIcRO4V-eCmPGPi317kR11HGFHmYytVqFtNV0Ej1nqkpabRKFbTsXESuvpYK0ARGEJetyWLvC9B-XLKkFKfsSqY29ul_D28gxSKRVHMhXuX2TONSjc3u2ZQIzyYB71V6OYsKVoJmtKbAx2ZGdaaHmJiegXT2WNPuzl1IDbSwyH35B_pgYFWS" alt="Muestra fotográfica ¿Será que tu me conoces? en Rosario" class="w-full h-full object-cover stamp-cut" data-stitch-original-src="571fcccf40fa64ca===../../uploads/image-bb456f.png">
+                </div>
+                <span class="font-mono text-[11px] font-bold text-crimson uppercase text-center">ROSARIO — MUESTRA FOTOGRÁFICA</span>
+              </div>
+            </div>
+
+            <!-- Right Bold Title + Copy + Photo Pair -->
+            <div class="sm:col-span-6 flex flex-col justify-between h-full gap-4">
+              <div class="text-left sm:text-right">
+                <h2 class="font-display font-black text-[28px] sm:text-[34px] leading-none text-crimson uppercase tracking-tight">RECORRIDO</h2>
+                <p class="text-[11px] sm:text-xs font-bold uppercase tracking-wide text-charcoal/85 mt-2.5 leading-relaxed">
+                  CINCO REGIONES, <span class="text-crimson">24 PROVINCIAS</span> Y UN SOLO MAPA DE <span class="text-cobalt">ACTIVIDADES GRATUITAS</span> PARA EXPLORAR SIN DESTINO FIJO
+                </p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3.5">
+                <button type="button" data-quick-city="Mendoza" class="group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2">
+                  <div class="aspect-[4/5] stamp-frame">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrDdVNkpYASnd3gx2K_n-ih69yKBe7rhRJYqfMvGIeVhhWMIx298Jlns1h85o-yrMkPykIeXFiyIHDnel-a2a1YJNuBY1IXyfrQZwHIYGmtFK4JNhVWWsvIHQdCfgV0YWPmaR5ig8RifXfKDSSCBbtWU_kxHWLl4XznAkEsRBhX0WLftkZl-Nsyh5bVhbvuy84MSouatW0njChtQaS8enjSfsuDdQjcA9JAdbJJpBuHtiCHwpS-Yp9e_pO4e" alt="Cordillera de los Andes y viñedos en Mendoza" class="w-full h-full object-cover object-center stamp-cut group-hover:scale-[1.03] transition-transform" data-stitch-original-src="0582ef2df1c53d7f===../../uploads/image-b7ac23.png">
+                  </div>
+                  <span class="block font-mono text-[11px] font-bold text-charcoal group-hover:text-crimson mt-1.5">MENDOZA →</span>
+                </button>
+                <button type="button" data-quick-city="Salta" class="group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2">
+                  <div class="aspect-[4/5] stamp-frame">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrBHCYtLHGp9AoNz_9ASbIUAiAu-HwN1RjYrHLmpNrWIpjU40qU5VJiKUUAONx582rHHN_-I05A3IL1PEq4eJooSL0DFD0BOoOAxT3Y0i5eviHDLLsNuYodNOfkEaxwixJqWd126rc7VDP-MIQKdpekz5Z6v9yPNKEh0cWP_rQATowOtZ3M9OLqI9KWxji4e_unC9EatLZQEKBYY6_LquM2PTNo8mqKEG-gPdsPXQ9TqPCMHa3_P2B-pKBIh" alt="Cardones y cerros colorados en Salta" class="w-full h-full object-cover object-center stamp-cut group-hover:scale-[1.03] transition-transform" data-stitch-original-src="6ac5f57b2461c6f2===../../uploads/image-290b45.png">
+                  </div>
+                  <span class="block font-mono text-[11px] font-bold text-charcoal group-hover:text-crimson mt-1.5">SALTA →</span>
+                </button>
+              </div>
+
+              <div class="flex items-center justify-between pt-1">
+                <button id="random-city-btn" type="button" class="text-xs font-display font-extrabold uppercase text-cobalt underline underline-offset-4 py-1.5 hover:text-crimson focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+                  CIUDAD AL AZAR →
+                </button>
+                <span class="font-mono text-[11px] text-charcoal/70">PÁG 02</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 3 (BOTTOM LEFT): TERRITORIO (LOCATION 3-PANEL TRIPTYCH + PLAYFUL GRAPHICS) -->
+        <article class="lg:col-span-6 bg-sheet p-5 sm:p-7 lg:p-8 flex flex-col justify-between gap-5 shadow-sm relative">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 sm:gap-4">
+            <h2 class="font-display font-black text-[28px] sm:text-[34px] leading-none text-crimson uppercase tracking-tight">TERRITORIO</h2>
+            <span class="text-[11px] font-bold uppercase tracking-wide text-charcoal/85 sm:text-right">patrimonio nacional que no te podes perder</span>
+          </div>
+
+          <div class="relative grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-3 py-2">
+            <!-- Yellow Starburst Accent Top Right -->
+            <svg class="w-10 h-10 sm:w-12 sm:h-12 text-goldspark absolute -top-2 -right-2 sm:-top-3 sm:-right-3 z-10 pointer-events-none" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">
+              <path d="M24 0l5 16 17-5-11 13 13 11-16-4-3 17-8-15-15 6 10-13L2 14l16 2z"></path>
+            </svg>
+
+            <!-- Yellow Quotation Marks Bottom Left of Photo (hidden on mobile stack where 3 photos stack vertically, shown on sm+ triptych) -->
+            <svg class="hidden sm:block w-9 h-9 text-goldspark absolute bottom-8 -left-3 z-10 pointer-events-none" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
+              <path d="M6 20c0-6 4-11 9-13l2 3c-3 2-5 4-5 7h5v11H6V20zm16 0c0-6 4-11 9-13l2 3c-3 2-5 4-5 7h5v11H22V20z"></path>
+            </svg>
+
+            <button type="button" data-quick-city="CABA" class="group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2">
+              <div class="aspect-[16/10] sm:aspect-[3/4] stamp-frame">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBjsmz9I-G0-GSovooStqO_GUd_TQWOFfCdqA2yoWnfCypchp9voVp1fY-PdmxxOUdJ8OUJx1L31MisCT21tV2ut45gycDMcOSIuIKNsWEnm7OijSD-3q3pBY7pL7T9vnRKqB8dONyUO4Wf1ZeFn9eXKTXfvky6hHKvAtEkA1w_wXZqM3qjrjV0EuyCrj-NDDV2EfK6DjMA-0POg4p77D5Blp8IlA3cW4vau6XZmIrkH_cMJNOrhB8VW0I" alt="Escultura de Mafalda en San Telmo, CABA" class="w-full h-full object-cover object-center stamp-cut group-hover:scale-[1.03] transition-transform" data-stitch-original-src="9b55255247a18a09===../../uploads/santelmo-caba-252d9f.webp">
+              </div>
+              <span class="block font-mono text-[11px] font-bold text-charcoal group-hover:text-crimson mt-2">CABA — SAN TELMO</span>
+            </button>
+
+            <button type="button" data-quick-city="Bariloche" class="group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2">
+              <div class="aspect-[16/10] sm:aspect-[3/4] stamp-frame">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCKuoSGCF5WerS-b9ngYOHpWofwNh8SCYq8NxfIczF3uzJ7YcIcAbjpVCGzNNHjo2PIGR_jF4ItyHBhu6OOmtgHaBP-5ArSKmRIh1Mgv79e8ZX88bBuj5wxGEAoeHuhoyz6cWZfACqnfvJ7OCZfzma19uiptjC1k9LcZVpUr4jLEBdCKKXuKJdofJGU0WTva6ppHOSLZCRb6YodAG630pd4o3YDR-Kst-XYnt5artfptkcvZdz2i52dMdTt" alt="Centro Cívico de Bariloche" class="w-full h-full object-cover object-[68%_center] stamp-cut group-hover:scale-[1.03] transition-transform" data-stitch-original-src="2fa7e6779420452c===../../uploads/bariloche-a3c95d.jpg">
+              </div>
+              <span class="block font-mono text-[11px] font-bold text-charcoal group-hover:text-crimson mt-2">BARILOCHE — SUR</span>
+            </button>
+
+            <button type="button" data-quick-city="Mar del Plata" class="group text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2">
+              <div class="aspect-[16/10] sm:aspect-[3/4] stamp-frame">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCah2nTO0A-WLcmd9D6PQGERX64EbDhgX6oeVVhjRoCP94iaYRMsbJUxpuMk-gBhDsOoOFKmKOgdtR_TDhAp-4yT9oY-VN6nDRfxSMlMOTdwrvbuPDgbS38aqievh11eFIFpCcbzoJY26SLrCCJMJ2ZBmsvP4Z6BAP2kRk9cssp0qWoIdWMBET5ESs-vqfR6gYV2YNFCEFhhjXm_OyWRzwv15M02IkIHrFztyWD1VnAJnD5d6SyNIvZ5Mc" alt="Villa Ortiz Basualdo en Mar del Plata" class="w-full h-full object-cover object-center stamp-cut group-hover:scale-[1.03] transition-transform" data-stitch-original-src="065a631ccf3572ba===../../uploads/mardelplata-56a770.webp">
+              </div>
+              <span class="block font-mono text-[11px] font-bold text-charcoal group-hover:text-crimson mt-2">MAR DEL PLATA</span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-end">
+            <span class="font-mono text-[11px] text-charcoal/70">PÁG 03</span>
+          </div>
+        </article>
+
+        <!-- CARD 4 (BOTTOM RIGHT): DISCIPLINAS Y PALETA (COLOR BARS + 3 STACKED FRAMES) -->
+        <article class="lg:col-span-6 bg-sheet p-5 sm:p-7 lg:p-8 flex flex-col justify-between gap-5 shadow-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-stretch flex-1">
+            <!-- Left 6 Stacked Color Swatch Bars (Interactive Categories) -->
+            <div class="sm:col-span-4 grid grid-cols-2 sm:flex sm:flex-col gap-2 order-2 sm:order-1">
+              <button type="button" data-cat-pick="Aire libre" class="sm:flex-1 min-h-[40px] sm:min-h-0 bg-sand text-charcoal px-3 py-2 text-[11px] font-display font-extrabold uppercase text-left hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">AIRE LIBRE</button>
+              <button type="button" data-cat-pick="Música" class="sm:flex-1 min-h-[40px] sm:min-h-0 bg-cobalt text-sheet px-3 py-2 text-[11px] font-display font-extrabold uppercase text-left hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">MÚSICA</button>
+              <button type="button" data-cat-pick="Talleres" class="sm:flex-1 min-h-[40px] sm:min-h-0 bg-earth text-sheet px-3 py-2 text-[11px] font-display font-extrabold uppercase text-left hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">TALLERES</button>
+              <button type="button" data-cat-pick="Ferias y diseño" class="sm:flex-1 min-h-[40px] sm:min-h-0 bg-blush text-charcoal px-3 py-2 text-[11px] font-display font-extrabold uppercase text-left hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">FERIAS</button>
+              <button type="button" data-cat-pick="Cine y teatro" class="sm:flex-1 min-h-[40px] sm:min-h-0 bg-crimson text-sheet px-3 py-2 text-[11px] font-display font-extrabold uppercase text-left hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-charcoal">CINE</button>
+              <button type="button" data-cat-pick="Ciencia y charlas" class="sm:flex-1 min-h-[40px] sm:min-h-0 bg-slateink text-sheet px-3 py-2 text-[11px] font-display font-extrabold uppercase text-left hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">CIENCIA</button>
+            </div>
+
+            <!-- Middle 3 Stacked Activity Frames -->
+            <div class="sm:col-span-4 grid grid-cols-3 sm:flex sm:flex-col gap-2.5 justify-between order-3 sm:order-2">
+              <div class="aspect-[16/10] sm:aspect-[16/9] stamp-frame">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrASwbZ_UxrfiTfyK4BKsy09WzgqEr5qOIMuvFKbiLv2TA3Oxx-0pak2cF2j-GdtFUpDf30ZNiOL4MkBtWc4WgzPExdauv63EaNZa2-wiLPJviAnpDjMkJxjnR6joqlsLoQZaECECOCOYyP8vjBYXlLCaj6J-47ns3Yz60_gqS87NYXlMkmGrHr3WP3ZyL3PYuSyCWkXB1bP_a7QD8Sq66DpWqwpc2851JXut4UOG4MIe2L8orofr8KubFw8LmpF2pj2OA" alt="Música en Córdoba" class="w-full h-full object-cover stamp-cut" data-stitch-original-src="25e4781a8c2fb9da===../../images/event_percussion_cordoba.jpg">
+              </div>
+              <div class="aspect-[16/10] sm:aspect-[16/9] stamp-frame">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrB89-vdqXBmPSiZq3U_AhY3ZFugck2YdE7zof0KQ4mkfA68HveTbXJf81l7pNkr01NrHoRqkT4IvhCrOoGQzwa3O5TVwvvngL6k2LbhhsiJAUzQTu8ewAWrVTSCb2f-GGrSAZLTM1Dmb8gj1pcX2sHbk_UmdZIwIt0dNODZb8M09hL39ZGp1mq0yYZWIiwE92Zj6gRgsgS_iTEWO5F2W9GtKFIhJxZUM-z1SgFTpslK159JHE1EP73o3x_uhnFi" alt="Cine en Mendoza" class="w-full h-full object-cover stamp-cut" data-stitch-original-src="0b09ff7043c8bbeb===../../images/event_cinema_mendoza.jpg">
+              </div>
+              <div class="aspect-[16/10] sm:aspect-[16/9] stamp-frame">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCtIjP3kv4YSm8aCWlWXg29UVZApAw7Ola5d_vIN9_GSWb0aHUtLHdc45rboRsc0kjurLrOBBI0oEAAm0ih46CjJta0lPIz64qAlo0ViJW6RrxDT0fd45SybF8J9NxIm_nqbEPo3xEdntM91FyeRjQ7EeRdAcC5ehGks4C3yFbHCOUB6OcG9m3jXUm-wO84bDHBYBg83tUwwAR75_9SP1GzR-YQa8EzCC1nlffnaXHarAR8rH201-2JrIZVs_FO1A" alt="Astronomía en Salta" class="w-full h-full object-cover stamp-cut" data-stitch-original-src="3de47ffe9beaacf6===../../images/event_astronomy_salta.jpg">
+              </div>
+            </div>
+
+            <!-- Right Bold Title + Editorial Description -->
+            <div class="sm:col-span-4 flex flex-col justify-between text-left sm:text-right order-1 sm:order-3">
+              <div>
+                <h2 class="font-display font-black text-[28px] leading-none text-crimson uppercase tracking-tight">
+                  AGENDA<br class="hidden sm:inline"> VIVA
+                </h2>
+                <p class="text-[11px] sm:text-xs font-bold uppercase tracking-wide text-charcoal/85 mt-3 sm:mt-4 leading-relaxed">
+                  RITMO: <span class="text-sand bg-charcoal px-1">BARRIOS</span>, <span class="text-cobalt">PARQUES</span> Y <span class="text-crimson">CULTURA</span> — CADA DISCIPLINA ABRE UNA PUERTA DISTINTA PARA ENCONTRAR QUÉ HACER HOY EN ARGENTINA
+                </p>
+              </div>
+              <span class="hidden sm:inline font-mono text-[11px] text-charcoal/70">PÁG 04</span>
+            </div>
+          </div>
+          <div class="flex sm:hidden items-center justify-end">
+            <span class="font-mono text-[11px] text-charcoal/70">PÁG 04</span>
+          </div>
+        </article>
+
+      </section>
+
+      <!-- 3. COMBINABLE DISCOVERY FILTERS + CAROUSEL AGENDA (REFERENCE LAYOUT, ENTREA PALETTE & TYPOGRAPHY) -->
+      <section id="agenda" class="shadow-sm flex flex-col overflow-hidden bg-sheet text-charcoal">
+
+        <!-- BAND 1: COLLAGE HERO + CENTERED OVERLAY + WEEKLY EMAIL -->
+        <div class="bg-sheet px-5 sm:px-8 lg:px-10 pt-6 pb-12 sm:pb-14 flex flex-col gap-10">
+          <!-- Top Mini Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <span class="font-display font-black text-xs sm:text-sm uppercase tracking-wider text-crimson">AGENDA NACIONAL </span>
+            <div class="flex items-center gap-5 text-xs font-semibold uppercase tracking-wide text-charcoal/80">
+              
+              <a href="#colecciones" class="hover:text-crimson transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson"><br></a>
+            </div>
+          </div>
+
+          <!-- Scattered Collage + Centered Square Overlay Card -->
+          <div class="relative min-h-[340px] sm:min-h-[420px] flex items-center justify-center py-4">
+            <!-- Collage Cluster -->
+            <div class="relative w-full max-w-4xl h-[320px] sm:h-[380px] mx-auto" aria-hidden="true">
+              <div class="hidden sm:block absolute top-2 left-[4%] w-36 h-36 -rotate-3 stamp-frame">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDxzpAhV__OjhUwjVavB8ETwfjPQ1gNp_7hGLykt7MuYGz2o1fOeMDoSYi6fkppbjSfORLye4PzPQM3k1EfHVmD-LBQH2zokgtmiETUM2yIKx5v-Dwr4HpN60Wr-lagtddx6Dm2Sel6JLqoqHRG2J4_ZZtTkFRFB8mdWFDI0yVKBScaD96OFqZLpFBQPiDUZV38c7c_PoYvzM8fFDbQLLUEoU-VLuXzkhNkTAzDa1hyvhND4_N3RdcaJKwV" alt class="w-full h-full object-cover stamp-cut" data-stitch-original-src="24dfe4cfe8c0d3ac===../../uploads/proposito-a9293e.jpg">
+              </div>
+              <div class="absolute top-0 left-[4%] sm:left-[24%] w-32 h-32 sm:w-40 sm:h-40 rotate-2 stamp-frame">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDdVNkpYASnd3gx2K_n-ih69yKBe7rhRJYqfMvGIeVhhWMIx298Jlns1h85o-yrMkPykIeXFiyIHDnel-a2a1YJNuBY1IXyfrQZwHIYGmtFK4JNhVWWsvIHQdCfgV0YWPmaR5ig8RifXfKDSSCBbtWU_kxHWLl4XznAkEsRBhX0WLftkZl-Nsyh5bVhbvuy84MSouatW0njChtQaS8enjSfsuDdQjcA9JAdbJJpBuHtiCHwpS-Yp9e_pO4e" alt class="w-full h-full object-cover stamp-cut" data-stitch-original-src="0582ef2df1c53d7f===../../uploads/image-b7ac23.png">
+              </div>
+              <div class="hidden md:block absolute top-1 left-[47%] w-36 h-36 -rotate-2 stamp-frame">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBHCYtLHGp9AoNz_9ASbIUAiAu-HwN1RjYrHLmpNrWIpjU40qU5VJiKUUAONx582rHHN_-I05A3IL1PEq4eJooSL0DFD0BOoOAxT3Y0i5eviHDLLsNuYodNOfkEaxwixJqWd126rc7VDP-MIQKdpekz5Z6v9yPNKEh0cWP_rQATowOtZ3M9OLqI9KWxji4e_unC9EatLZQEKBYY6_LquM2PTNo8mqKEG-gPdsPXQ9TqPCMHa3_P2B-pKBIh" alt class="w-full h-full object-cover stamp-cut" data-stitch-original-src="6ac5f57b2461c6f2===../../uploads/image-290b45.png">
+              </div>
+              <div class="absolute top-2 right-[4%] sm:right-[10%] w-32 h-32 sm:w-40 sm:h-40 rotate-3 stamp-frame">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBjsmz9I-G0-GSovooStqO_GUd_TQWOFfCdqA2yoWnfCypchp9voVp1fY-PdmxxOUdJ8OUJx1L31MisCT21tV2ut45gycDMcOSIuIKNsWEnm7OijSD-3q3pBY7pL7T9vnRKqB8dONyUO4Wf1ZeFn9eXKTXfvky6hHKvAtEkA1w_wXZqM3qjrjV0EuyCrj-NDDV2EfK6DjMA-0POg4p77D5Blp8IlA3cW4vau6XZmIrkH_cMJNOrhB8VW0I" alt class="w-full h-full object-cover stamp-cut" data-stitch-original-src="9b55255247a18a09===../../uploads/santelmo-caba-252d9f.webp">
+              </div>
+              <div class="hidden sm:block absolute top-28 left-[1%] w-36 h-36 rotate-2 stamp-frame">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrA7aYT2cYhVeYv95GFupwgEpA3rtaJVx7ZwUj3neNt5MIqaukv2YQwTTu1GG-4RPdnsTVIpgIcRO4V-eCmPGPi317kR11HGFHmYytVqFtNV0Ej1nqkpabRKFbTsXESuvpYK0ARGEJetyWLvC9B-XLKkFKfsSqY29ul_D28gxSKRVHMhXuX2TONSjc3u2ZQIzyYB71V6OYsKVoJmtKbAx2ZGdaaHmJiegXT2WNPuzl1IDbSwyH35B_pgYFWS" alt class="w-full h-full object-cover stamp-cut" data-stitch-original-src="571fcccf40fa64ca===../../uploads/image-bb456f.png">
+              </div>
+              <div class="absolute bottom-0 left-[6%] sm:left-[18%] w-32 h-32 sm:w-40 sm:h-40 -rotate-2 stamp-frame">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCKuoSGCF5WerS-b9ngYOHpWofwNh8SCYq8NxfIczF3uzJ7YcIcAbjpVCGzNNHjo2PIGR_jF4ItyHBhu6OOmtgHaBP-5ArSKmRIh1Mgv79e8ZX88bBuj5wxGEAoeHuhoyz6cWZfACqnfvJ7OCZfzma19uiptjC1k9LcZVpUr4jLEBdCKKXuKJdofJGU0WTva6ppHOSLZCRb6YodAG630pd4o3YDR-Kst-XYnt5artfptkcvZdz2i52dMdTt" alt class="w-full h-full object-cover stamp-cut" data-stitch-original-src="2fa7e6779420452c===../../uploads/bariloche-a3c95d.jpg">
+              </div>
+              <div class="hidden sm:block absolute bottom-0 left-[41%] w-36 h-36 rotate-3 stamp-frame">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCtIjP3kv4YSm8aCWlWXg29UVZApAw7Ola5d_vIN9_GSWb0aHUtLHdc45rboRsc0kjurLrOBBI0oEAAm0ih46CjJta0lPIz64qAlo0ViJW6RrxDT0fd45SybF8J9NxIm_nqbEPo3xEdntM91FyeRjQ7EeRdAcC5ehGks4C3yFbHCOUB6OcG9m3jXUm-wO84bDHBYBg83tUwwAR75_9SP1GzR-YQa8EzCC1nlffnaXHarAR8rH201-2JrIZVs_FO1A" alt class="w-full h-full object-cover stamp-cut" data-stitch-original-src="3de47ffe9beaacf6===../../images/event_astronomy_salta.jpg">
+              </div>
+              <div class="absolute bottom-1 right-[6%] sm:right-[16%] w-32 h-32 sm:w-40 sm:h-40 -rotate-3 stamp-frame">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCah2nTO0A-WLcmd9D6PQGERX64EbDhgX6oeVVhjRoCP94iaYRMsbJUxpuMk-gBhDsOoOFKmKOgdtR_TDhAp-4yT9oY-VN6nDRfxSMlMOTdwrvbuPDgbS38aqievh11eFIFpCcbzoJY26SLrCCJMJ2ZBmsvP4Z6BAP2kRk9cssp0qWoIdWMBET5ESs-vqfR6gYV2YNFCEFhhjXm_OyWRzwv15M02IkIHrFztyWD1VnAJnD5d6SyNIvZ5Mc" alt class="w-full h-full object-cover stamp-cut" data-stitch-original-src="065a631ccf3572ba===../../uploads/mardelplata-56a770.webp">
+              </div>
+              <div class="hidden md:block absolute top-28 right-[2%] w-36 h-36 rotate-2 stamp-frame">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrASwbZ_UxrfiTfyK4BKsy09WzgqEr5qOIMuvFKbiLv2TA3Oxx-0pak2cF2j-GdtFUpDf30ZNiOL4MkBtWc4WgzPExdauv63EaNZa2-wiLPJviAnpDjMkJxjnR6joqlsLoQZaECECOCOYyP8vjBYXlLCaj6J-47ns3Yz60_gqS87NYXlMkmGrHr3WP3ZyL3PYuSyCWkXB1bP_a7QD8Sq66DpWqwpc2851JXut4UOG4MIe2L8orofr8KubFw8LmpF2pj2OA" alt class="w-full h-full object-cover stamp-cut" data-stitch-original-src="25e4781a8c2fb9da===../../images/event_percussion_cordoba.jpg">
+              </div>
+            </div>
+
+            <!-- Centered Zine Overlay Card -->
+            <div class="absolute z-20 w-52 h-52 sm:w-60 sm:h-60 bg-sheet/95 border border-charcoal/10 shadow-2xl flex flex-col items-center justify-center text-center p-6 gap-3">
+              <h2 class="font-display font-black text-xl sm:text-2xl leading-tight text-crimson uppercase tracking-tight">
+                Actividades<br>Gratuitas
+              </h2>
+              <a href="#proximas" class="font-mono text-[11px] font-bold uppercase tracking-widest text-cobalt hover:text-crimson transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+                VER TODAS ›
+              </a>
+            </div>
+          </div>
+
+          <!-- Centered Weekly Newsletter Prompt -->
+          <div class="flex flex-col items-center gap-4 text-center max-w-md mx-auto w-full">
+            <p class="font-display font-bold text-sm sm:text-base leading-snug text-charcoal">
+              Las mejores actividades gratuitas, cada semana en tu ciudad.
+            </p>
+            <form id="agenda-newsletter-form" class="w-full flex items-center bg-canvas/45 px-3.5 py-2 gap-2">
+              <input type="email" aria-label="Correo electrónico para recibir la agenda semanal" placeholder="Tu correo electrónico" class="flex-1 bg-transparent border-0 text-xs sm:text-sm text-charcoal placeholder:text-charcoal/60 focus:ring-0 py-1.5">
+              <button type="submit" aria-label="Suscribirse a la agenda semanal" class="w-8 h-8 rounded-full bg-crimson text-sheet flex items-center justify-center font-bold text-sm hover:bg-cobalt transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson"><br></button>
+            </form>
+            <p id="newsletter-feedback" class="text-[11px] font-mono font-bold text-cobalt" hidden>Listo, te enviaremos la agenda gratuita cada semana.</p>
+          </div>
+        </div>
+
+        <!-- BAND 2: PRÓXIMAS ACTIVIDADES (STAMP SHEET GRID) -->
+        <div id="proximas" class="bg-sheet border-t border-charcoal/10 px-5 sm:px-8 lg:px-10 py-10 sm:py-12 flex flex-col gap-6">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <h3 class="font-display font-black text-xl sm:text-2xl text-crimson uppercase tracking-tight">
+              Próximas actividades
+            </h3>
+
+            <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5">
+              <select id="filter-date" aria-label="Filtrar por fecha" class="bg-canvas/40 border-0 px-3 py-2 min-h-[40px] text-xs font-semibold text-charcoal focus:ring-2 focus:ring-crimson cursor-pointer">
+                <option value="all">Cualquier fecha</option>
+                <option value="today">Hoy</option>
+                <option value="tomorrow">Mañana</option>
+                <option value="weekend">Este finde</option>
+                <option value="week">Próximos 7 días</option>
+              </select>
+              <select id="filter-category" aria-label="Filtrar por categoría" class="bg-canvas/40 border-0 px-3 py-2 min-h-[40px] text-xs font-semibold text-charcoal focus:ring-2 focus:ring-crimson cursor-pointer">
+                <option value="all">Todas las categorías</option>
+                <option value="Música">Música</option>
+                <option value="Cine y teatro">Cine y teatro</option>
+                <option value="Talleres">Talleres</option>
+                <option value="Ferias y diseño">Ferias y diseño</option>
+                <option value="Aire libre">Aire libre</option>
+                <option value="Ciencia y charlas">Ciencia y charlas</option>
+              </select>
+              <select id="filter-city" aria-label="Filtrar por ciudad" class="bg-canvas/40 border-0 px-3 py-2 min-h-[40px] text-xs font-semibold text-charcoal focus:ring-2 focus:ring-crimson cursor-pointer">
+                <option value="all">Todas las ciudades</option>
+                <option value="CABA">CABA</option>
+                <option value="Córdoba">Córdoba</option>
+                <option value="Rosario">Rosario</option>
+                <option value="Mendoza">Mendoza</option>
+                <option value="Bariloche">Bariloche</option>
+                <option value="Salta">Salta</option>
+                <option value="Tucumán">Tucumán</option>
+                <option value="La Plata">La Plata</option>
+                <option value="Mar del Plata">Mar del Plata</option>
+              </select>
+              <select id="sort-select" aria-label="Ordenar por" class="bg-canvas/40 border-0 px-3 py-2 min-h-[40px] text-xs font-mono font-bold text-charcoal focus:ring-2 focus:ring-crimson cursor-pointer">
+                <option value="relevance">Orden: Relevancia</option>
+                <option value="upcoming">Próximos eventos</option>
+                <option value="recent">Recién agregados</option>
+                <option value="nearest">Fecha más cercana</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="active-filters-row" aria-live="polite" class="flex flex-wrap items-center gap-2.5" hidden>
+            <span class="font-mono text-[11px] font-bold uppercase text-charcoal/75">Filtros activos:</span>
+            <div id="active-filters-chips" class="flex flex-wrap items-center gap-2"></div>
+            <button id="clear-all-filters" type="button" class="text-[11px] font-mono font-bold text-crimson underline underline-offset-4 px-2 py-1 hover:text-cobalt focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">LIMPIAR TODOS</button>
+          </div>
+
+          <!-- Empty State -->
+          <div id="feed-empty" class="p-8 sm:p-12 text-center flex flex-col items-center gap-4 bg-canvas/35" hidden>
+            <span class="font-mono text-xs font-bold uppercase text-crimson">SIN RESULTADOS</span>
+            <p class="font-display font-bold text-lg sm:text-xl text-charcoal max-w-md">No encontramos actividades con esa combinación de filtros</p>
+            <p class="text-xs sm:text-sm text-charcoal/75 max-w-md">Probá cambiando la fecha, la categoría o volvé a explorar toda la agenda gratuita del país.</p>
+            <button id="empty-reset-btn" type="button" class="px-6 py-3 min-h-[44px] bg-crimson text-sheet text-xs font-display font-extrabold uppercase tracking-wider hover:bg-cobalt transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">Ver toda Argentina</button>
+          </div>
+
+          <!-- Stamp Sheet Grid (4 rows, varied widths matching reference) -->
+          <div id="carousel-stage">
+            <div id="carousel-grid" class="grid grid-cols-2 sm:grid-cols-6 lg:grid-cols-12 gap-3.5 sm:gap-4 items-stretch">
+            <button type="button" data-save-event="Observación astronómica" aria-label="Observación astronómica en Salta" class="group text-left col-span-1 sm:col-span-3 lg:col-span-2 h-[200px] sm:h-[225px] stamp-frame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+              <div class="w-full h-full p-2.5 flex flex-col justify-between gap-2 stamp-cut bg-sheet text-charcoal transition-transform duration-200 group-hover:scale-[1.02]">
+                <div class="flex-1 min-h-0 overflow-hidden bg-charcoal relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDy79P1pT9B6fA5LCrvV3aonGVxSr91pokIhjHMJXZn-o4YtR7Yb3Wc2rXHy5QtfDBF8MIPFvaB2qJbR-CXuVxFSuokHjqrUX_3SV1HcYM8DtZtlKdtWP1HzPaf6ld1yNHpluXJjogP7hQc7yzUwhJ5YIV4yjOE7txXLpam9CoARTiFwkm7roQk33zZz9GUjCkGNvUKma9Sosn2crZBGhz_wrqeDsXF2OW8Uv3fntkF1OHpNybCZxAI_pneeCYzIw" alt="Observación astronómica" class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col gap-0.5 leading-none">
+                  <span class="font-mono text-[9px] font-bold uppercase tracking-wider text-crimson truncate">Salta · HOY 20H</span>
+                  <span class="font-display font-black text-[11px] sm:text-xs uppercase tracking-tight truncate">Observación astronómica</span>
+                </div>
+              </div>
+            </button>
+          
+            <button type="button" data-save-event="Caminata por San Telmo" aria-label="Caminata por San Telmo en CABA" class="group text-left col-span-1 sm:col-span-3 lg:col-span-2 h-[200px] sm:h-[225px] stamp-frame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+              <div class="w-full h-full p-2.5 flex flex-col justify-between gap-2 stamp-cut bg-cobalt text-sheet transition-transform duration-200 group-hover:scale-[1.02]">
+                <div class="flex-1 min-h-0 overflow-hidden bg-charcoal relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrB1GfIaLBbVSSFTIEJqg0Y1lBRTDfwYDNC0F_y7cRn69-eEVgayngauLy7ugGVsjntNjeFRUWjUcJqfvtO6SrN7s2qeuoCTl3J_NptM1RnOPT1eLYJSIwpUB9mh76iXNRteTYcBHQzJEK9WuCgyyYnV9HYXNW_tPav4NxBM4p0njdOdQfoBKDkMugwok2aahsPGCQAhiS-COKLdz65XZjkI5yml15nnZBGydc7QSf6tlo8ikxqdHoVC0rk" alt="Caminata por San Telmo" class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col gap-0.5 leading-none">
+                  <span class="font-mono text-[9px] font-bold uppercase tracking-wider text-sand truncate">CABA · MAÑ 10H</span>
+                  <span class="font-display font-black text-[11px] sm:text-xs uppercase tracking-tight truncate">Caminata por San Telmo</span>
+                </div>
+              </div>
+            </button>
+          
+            <button type="button" data-save-event="Feria patagónica" aria-label="Feria patagónica en Bariloche" class="group text-left col-span-1 sm:col-span-3 lg:col-span-3 h-[200px] sm:h-[225px] stamp-frame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+              <div class="w-full h-full p-2.5 flex flex-col justify-between gap-2 stamp-cut bg-sheet text-charcoal transition-transform duration-200 group-hover:scale-[1.02]">
+                <div class="flex-1 min-h-0 overflow-hidden bg-charcoal relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCulXs6FoUUUL0YUhOSjvsR6ZzAhYCIjQURw90j9tnf0hh_edvJ8NnjZ6IT6hivJ8YIOIi37JqGTPxxrizsWYb-n7Eq3TskHiiECjvHXv7xCy-9PccTqlIJA2-rkJ9h6tNRC2Uq0PsW9RDiEy08TycDuwHxNHXs9Pi-rajX8TOgi6ltUiafP9stczJ8T3SIk_OjvV9pGl7VqepIIFloISfBMZ1ntrQlBCB_5SqIZgvXOefQMOP0r6mceOOosXl-xg" alt="Feria patagónica" class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col gap-0.5 leading-none">
+                  <span class="font-mono text-[9px] font-bold uppercase tracking-wider text-cobalt truncate">Bariloche · MAÑ 17H</span>
+                  <span class="font-display font-black text-[11px] sm:text-xs uppercase tracking-tight truncate">Feria patagónica</span>
+                </div>
+              </div>
+            </button>
+          
+            <button type="button" data-save-event="Círculo de percusión en el Parque Sarmiento" aria-label="Círculo de percusión en el Parque Sarmiento en Córdoba" class="group text-left col-span-1 sm:col-span-3 lg:col-span-5 h-[200px] sm:h-[225px] stamp-frame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+              <div class="w-full h-full p-2.5 flex flex-col justify-between gap-2 stamp-cut bg-sheet text-charcoal transition-transform duration-200 group-hover:scale-[1.02]">
+                <div class="flex-1 min-h-0 overflow-hidden bg-charcoal relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBknFPbimq6ycw57FFBGo8iJBvt8Q41yzIj4VmPThWsa3rF2DLLUt47r6ubpOjF-gSkiQrW6bU2Ugx5hGnp9HDshHHrqZo6bwBIYGcxk1YZXyS76N7S8sInYrFcuQzttd59dVQxWXfGJt1XqDT4ZAmDLNtMapOFc8-VSLlFajMSwN2pw-WqVuOiaNe_CqAt92yjVdwdwGxRHPZ1M8rTZwU4-kqVuOa5ycbld0kl2Rb5EP5WCuxJXoALXzUs8FZi570uDg" alt="Círculo de percusión en el Parque Sarmiento" class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col gap-0.5 leading-none">
+                  <span class="font-mono text-[9px] font-bold uppercase tracking-wider text-crimson truncate">Córdoba · SÁB 19H</span>
+                  <span class="font-display font-black text-[11px] sm:text-xs uppercase tracking-tight truncate">Círculo de percusión en el Parque Sarmiento</span>
+                </div>
+              </div>
+            </button>
+          
+            <button type="button" data-save-event="Cine cuyano bajo las estrellas" aria-label="Cine cuyano bajo las estrellas en Mendoza" class="group text-left col-span-2 sm:col-span-4 lg:col-span-4 h-[200px] sm:h-[225px] stamp-frame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+              <div class="w-full h-full p-2.5 flex flex-col justify-between gap-2 stamp-cut bg-sheet text-charcoal transition-transform duration-200 group-hover:scale-[1.02]">
+                <div class="flex-1 min-h-0 overflow-hidden bg-charcoal relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBUtPOah7Z8ACoLK7delp9ncz0wYaOjlRrsqcyTkPMSpcSqpZ0Wl08OMP3zGzSwNZ7LEl4zRNWL7xYVMy0P11szNrvY_bGQrAGo8YttGPKDsxVzUuyPU8kHZ2l9-ac7pLosqdV4ID6ISzM1Sg4Dur3cKT9iA05rlab742WMIBvJMHvPoyV9O7moISz2VOF5Uxy8VlBhlK73NOz6VQLURKcQg21E5-VD_f_ENgcXfrkyLNljpWI8Pil9go3E5S90" alt="Cine cuyano bajo las estrellas" class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col gap-0.5 leading-none">
+                  <span class="font-mono text-[9px] font-bold uppercase tracking-wider text-cobalt truncate">Mendoza · DOM 21H</span>
+                  <span class="font-display font-black text-[11px] sm:text-xs uppercase tracking-tight truncate">Cine cuyano bajo las estrellas</span>
+                </div>
+              </div>
+            </button>
+          
+            <button type="button" data-save-event="Arte textil en patio colonial" aria-label="Arte textil en patio colonial en Tucumán" class="group text-left col-span-1 sm:col-span-2 lg:col-span-3 h-[200px] sm:h-[225px] stamp-frame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+              <div class="w-full h-full p-2.5 flex flex-col justify-between gap-2 stamp-cut bg-cobalt text-sheet transition-transform duration-200 group-hover:scale-[1.02]">
+                <div class="flex-1 min-h-0 overflow-hidden bg-charcoal relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAStdx232k2cmfwOhd9uJzXBonFWYcqZoMx1LryvjA-xLbe-cHRr6nYZ0fu6jy9d9YbgTJIipxP81gtPzD_lJmAkx0ZDpvPHq6UQwb1YoPPI6utdIHFuXYjZkuD6G5w0IcfsuXYxkLazdmZE9KKPbpMApXwI2PT5-hW1G7TPTY0iy1IjDsxSL1cG4UXGiV2gwtuE6n_bg2TKGpMCiUf67Z5qnFG28Tr6j6vSJfOuQsU6kvsW5k8GXAGHZFAwFbgpw" alt="Arte textil en patio colonial" class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col gap-0.5 leading-none">
+                  <span class="font-mono text-[9px] font-bold uppercase tracking-wider text-sand truncate">Tucumán · SÁB 17H</span>
+                  <span class="font-display font-black text-[11px] sm:text-xs uppercase tracking-tight truncate">Arte textil en patio colonial</span>
+                </div>
+              </div>
+            </button>
+          
+            <button type="button" data-save-event="Serigrafía y fanzines" aria-label="Serigrafía y fanzines en Rosario" class="group text-left col-span-1 sm:col-span-3 lg:col-span-2 h-[200px] sm:h-[225px] stamp-frame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+              <div class="w-full h-full p-2.5 flex flex-col justify-between gap-2 stamp-cut bg-sheet text-charcoal transition-transform duration-200 group-hover:scale-[1.02]">
+                <div class="flex-1 min-h-0 overflow-hidden bg-charcoal relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDNhpDCCSfhFrFww4-r6hnxN6HrX4J_xd65h1-cEPEodKR0Ky1XK1qc121GzfPiFrqzNGKbYfeV1JLOW8v1b5hlgunK8n9oab7vCn2ZVxQyZQVFIAeF0w-Uj1Fqb3nLyGWfyChsHk9ABWsbUPuUZlCWCr6V8Xbn1EMBD8tcLnZbF0FzgW835mDrDUA14HK0izKVUrCpXnUAw2h_jPotONz8ojjRAl7mxy9UIXKkyCAmYQJ_OEYPFic-OUe0qJ3IsEHpV8cS" alt="Serigrafía y fanzines" class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col gap-0.5 leading-none">
+                  <span class="font-mono text-[9px] font-bold uppercase tracking-wider text-crimson truncate">Rosario · SÁB 16H</span>
+                  <span class="font-display font-black text-[11px] sm:text-xs uppercase tracking-tight truncate">Serigrafía y fanzines</span>
+                </div>
+              </div>
+            </button>
+          
+            <button type="button" data-save-event="Lectura frente al mar" aria-label="Lectura frente al mar en Mar del Plata" class="group text-left col-span-2 sm:col-span-3 lg:col-span-3 h-[200px] sm:h-[225px] stamp-frame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+              <div class="w-full h-full p-2.5 flex flex-col justify-between gap-2 stamp-cut bg-sheet text-charcoal transition-transform duration-200 group-hover:scale-[1.02]">
+                <div class="flex-1 min-h-0 overflow-hidden bg-charcoal relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDZ9zQaqio1TIZa_jRaPACWWVFzUUu-8oFoi-ut5s6vqY0W7h7QLd8zR3P-rOmL3PR-F-ZXHV7_wQg895lBvPli1Fs4XYjEqUk8mUAkqd10u71heFzJfYRNw4yX2AAN2Nj0Bz2diIpdS2fPCAvuqCjwEiQr_Ffx6ZdC_gpepdfns2RzbzW_fXKjrWxGd9GlQhEv6nJpmVVo4pjpeiItwbPseFhmOb9klB4-1L48atN6KOKlhmHouD79WFM" alt="Lectura frente al mar" class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col gap-0.5 leading-none">
+                  <span class="font-mono text-[9px] font-bold uppercase tracking-wider text-cobalt truncate">Mar del Plata · MIÉ 18H</span>
+                  <span class="font-display font-black text-[11px] sm:text-xs uppercase tracking-tight truncate">Lectura frente al mar</span>
+                </div>
+              </div>
+            </button>
+          
+            <button type="button" data-save-event="Feria barrial abierta" aria-label="Feria barrial abierta en CABA" class="group text-left col-span-1 sm:col-span-2 lg:col-span-2 h-[200px] sm:h-[225px] stamp-frame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+              <div class="w-full h-full p-2.5 flex flex-col justify-between gap-2 stamp-cut bg-sheet text-charcoal transition-transform duration-200 group-hover:scale-[1.02]">
+                <div class="flex-1 min-h-0 overflow-hidden bg-charcoal relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBM3lKgU-Vl-2NOM8DOhIqESnk7B42zZRf59hIzVSXOhZWpIiqQLzWBW64DXnKmP2UBeo0SYF_8qL3Qrpkob5j-kEsw_PZeO28KA9Ob3MYvs-FaoKK21_z8IL4ztOrgvhW1hX3M4AzCcAk-v6ls6_M3lqJruEon4kaw0RTkPKqNkqJEgTrC6NMCiUXPuy6NNYR-MtoGe4DJVG_qsacB1GLYICX8UO6JDipjQIUeMn1g8ruWOYTexl4FRwUC" alt="Feria barrial abierta" class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col gap-0.5 leading-none">
+                  <span class="font-mono text-[9px] font-bold uppercase tracking-wider text-crimson truncate">CABA · JUE 15H</span>
+                  <span class="font-display font-black text-[11px] sm:text-xs uppercase tracking-tight truncate">Feria barrial abierta</span>
+                </div>
+              </div>
+            </button>
+          
+            <button type="button" data-save-event="Muestra fotográfica" aria-label="Muestra fotográfica en Rosario" class="group text-left col-span-1 sm:col-span-4 lg:col-span-3 h-[200px] sm:h-[225px] stamp-frame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+              <div class="w-full h-full p-2.5 flex flex-col justify-between gap-2 stamp-cut bg-crimson text-sheet transition-transform duration-200 group-hover:scale-[1.02]">
+                <div class="flex-1 min-h-0 overflow-hidden bg-charcoal relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCICHnXqCWIdEuMY-jb4QmBTaf_0lfcUqo7lHuiW1o1Y5GTJyT56OUB5LiXtPNwVFrUsu9kKrD7Rq3hzjLfZiL19wKpBIFLUoO_10qMkOB1mYmziyUuObghYJPVzpRlUSEB8vL1llIwdnfslJmmF0yF1edH4bHcz-PO0MsgzPJp8G981DEEenGAhLLSN_jVzmbTymjUXpcgmnMeyCHKDd8fPEE39v-xEvY83iXBUjVDX4eO3tkx53-tbork" alt="Muestra fotográfica" class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col gap-0.5 leading-none">
+                  <span class="font-mono text-[9px] font-bold uppercase tracking-wider text-sheet/90 truncate">Rosario · VIE 19H</span>
+                  <span class="font-display font-black text-[11px] sm:text-xs uppercase tracking-tight truncate">Muestra fotográfica</span>
+                </div>
+              </div>
+            </button>
+          
+            <button type="button" data-save-event="Sendero entre viñedos y cordillera" aria-label="Sendero entre viñedos y cordillera en Mendoza" class="group text-left col-span-2 sm:col-span-4 lg:col-span-4 h-[200px] sm:h-[225px] stamp-frame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+              <div class="w-full h-full p-2.5 flex flex-col justify-between gap-2 stamp-cut bg-sheet text-charcoal transition-transform duration-200 group-hover:scale-[1.02]">
+                <div class="flex-1 min-h-0 overflow-hidden bg-charcoal relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDtQlsMDdGNxSrQ5BE4ykc6T550LLRcjk0ZYT3duZIf7oGgACjcFhmxPAFlfHUNIIqz0vYjXQ7MymqzrzwsilljBrmZZO_JfHSx2Kq-6NSI0zWS3plr_iX_Q2R6H--ttllYtmwtUvBrtXGa2icOv3HZqRF8lE1edEmKyxdOimaD8MmgGlWUCMbNSkq4peqDv0SzTF8zkV1bgSV1I8urV-kqzUTaCvO8sgER3_DsfyFRMU4FSv1MWOHERq3_" alt="Sendero entre viñedos y cordillera" class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col gap-0.5 leading-none">
+                  <span class="font-mono text-[9px] font-bold uppercase tracking-wider text-cobalt truncate">Mendoza · SÁB 10H</span>
+                  <span class="font-display font-black text-[11px] sm:text-xs uppercase tracking-tight truncate">Sendero entre viñedos y cordillera</span>
+                </div>
+              </div>
+            </button>
+          
+            <button type="button" data-save-event="Ruta de cardones" aria-label="Ruta de cardones en Salta" class="group text-left col-span-2 sm:col-span-2 lg:col-span-3 h-[200px] sm:h-[225px] stamp-frame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+              <div class="w-full h-full p-2.5 flex flex-col justify-between gap-2 stamp-cut bg-sand text-charcoal transition-transform duration-200 group-hover:scale-[1.02]">
+                <div class="flex-1 min-h-0 overflow-hidden bg-charcoal relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAfWgDEJj0vkz6eOMPKuXtu_BVVcSIns1L1FjpFtCMWd5cq6hsRkSi9CQ-fwTJADw9K51GLfvjCqv0fSZpa_O9R4DcdtvS2L5F0RzKmlvQRJ92JbKiLyU_c_srX8Sxo5tfPsJVDp7lJ8sWrEvi93MS8fyPvR8pAlMjpTvwbVm2Unt5fVBqEvMTMEnvLIx1ergQxuA-ReUq1nWyY3RGhalb67L9km-JKDdQhQQMx9tArAGKn7-k4mpFDSQGN" alt="Ruta de cardones" class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col gap-0.5 leading-none">
+                  <span class="font-mono text-[9px] font-bold uppercase tracking-wider text-charcoal/80 truncate">Salta · DOM 11H</span>
+                  <span class="font-display font-black text-[11px] sm:text-xs uppercase tracking-tight truncate">Ruta de cardones</span>
+                </div>
+              </div>
+            </button>
+          
+            <button type="button" data-save-event="Encuentro en el Centro Cívico" aria-label="Encuentro en el Centro Cívico en Bariloche" class="group text-left col-span-2 sm:col-span-2 lg:col-span-4 h-[150px] sm:h-[165px] stamp-frame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+              <div class="w-full h-full p-2.5 flex flex-col justify-between gap-2 stamp-cut bg-sand text-charcoal transition-transform duration-200 group-hover:scale-[1.02]">
+                <div class="flex-1 min-h-0 overflow-hidden bg-charcoal relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBjLpU2Z7PekVY_ijfAxDUTKN0AA4ojXN1_nISwxbzp7vaMcZhkoumVZCPdFgQeds0nyIoTH1xnqee-cws4G4OcqnJX5gH7dMdXKPX3QZJ126hWS4_RQ0nWO153GhzfEkHMslPi81UtOxrAvJNutlnwI_4U1vdWUsXH4crW8zi7OmwhmFmgU0YqO87SRgBAdeNmeobXCG5ghlQR5tlpY6qfUqSydsvVgrBPmv0CP8vi2dsFn0j8khBNUr-d" alt="Encuentro en el Centro Cívico" class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col gap-0.5 leading-none">
+                  <span class="font-mono text-[9px] font-bold uppercase tracking-wider text-charcoal/80 truncate">Bariloche · SÁB 18H</span>
+                  <span class="font-display font-black text-[11px] sm:text-xs uppercase tracking-tight truncate">Encuentro en el Centro Cívico</span>
+                </div>
+              </div>
+            </button>
+          
+            <button type="button" data-save-event="Recorrido arquitectónico" aria-label="Recorrido arquitectónico en La Plata" class="group text-left col-span-1 sm:col-span-2 lg:col-span-4 h-[150px] sm:h-[165px] stamp-frame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+              <div class="w-full h-full p-2.5 flex flex-col justify-between gap-2 stamp-cut bg-sheet text-charcoal transition-transform duration-200 group-hover:scale-[1.02]">
+                <div class="flex-1 min-h-0 overflow-hidden bg-charcoal relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrA65tEUP-cS3YtJyw4BQLgafuXssbnGBbrETkhOVD1UeOCvLuhoV0cSuQZ473cuS139xe3mfsbK2t1tWjqTJK0rrWQ72Uk5LtJDd2SIgnDUQsWhwdMomLnHHfaMrXLoKRj4PSCtiQg91EN6G3sPd9LYryQVi81Tamd1TaTfvZxPs-Ido07Sw5rMeljmD3kb5ls-zfMedh4yapnJA1Cri1Uaj1hWHQPPo5yXNCjx0Ksyo-84uzmL6F5-JN4cxgdieqA4-g" alt="Recorrido arquitectónico" class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col gap-0.5 leading-none">
+                  <span class="font-mono text-[9px] font-bold uppercase tracking-wider text-cobalt truncate">La Plata · MAR 17H</span>
+                  <span class="font-display font-black text-[11px] sm:text-xs uppercase tracking-tight truncate">Recorrido arquitectónico</span>
+                </div>
+              </div>
+            </button>
+          
+            <button type="button" data-save-event="Costa atlántica al atardecer" aria-label="Costa atlántica al atardecer en Mar del Plata" class="group text-left col-span-1 sm:col-span-2 lg:col-span-4 h-[150px] sm:h-[165px] stamp-frame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+              <div class="w-full h-full p-2.5 flex flex-col justify-between gap-2 stamp-cut bg-cobalt text-sheet transition-transform duration-200 group-hover:scale-[1.02]">
+                <div class="flex-1 min-h-0 overflow-hidden bg-charcoal relative">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrAnYzoLiJR3SBGmpfMOuVSlpLcwuon2sAeug-Fh6FcFG7crcJPEgdcI1bY4ZjNgM1gkLSsiSoeVDZ1VeJgulvB827QY4hzorZ6JTu6XE_U82on9kBuZIZz4VL6Rum82ksePnB7I5OnbEtSm09FOCC7MMowmqbP9czmA7sdBUJE1O7mvflwUt_D86-9E6IRRQbFIbr5A421Ya-SOiaR0w2wDaElo6vwl4FzkZZo8NQQ0T79HKStmmjB_rhn0vvrISQuyH5fvi68-" alt="Costa atlántica al atardecer" class="w-full h-full object-cover">
+                </div>
+                <div class="flex flex-col gap-0.5 leading-none">
+                  <span class="font-mono text-[9px] font-bold uppercase tracking-wider text-sand truncate">Mar del Plata · MIÉ 19H</span>
+                  <span class="font-display font-black text-[11px] sm:text-xs uppercase tracking-tight truncate">Costa atlántica al atardecer</span>
+                </div>
+              </div>
+            </button>
+          </div>
+          </div>
+        </div>
+
+        <!-- BAND 3: COLECCIONES ESENCIALES (3-COLUMN STACKED COLLAGE CARDS) -->
+        <div id="colecciones" class="bg-sheet px-5 sm:px-8 lg:px-10 py-10 sm:py-12 flex flex-col gap-6">
+          <div class="flex items-center justify-between gap-4">
+            <h3 class="font-display font-black text-xl sm:text-2xl text-crimson uppercase tracking-tight">
+              Colecciones esenciales
+            </h3>
+            <button type="button" data-collection-cat="all" class="shrink-0 whitespace-nowrap font-mono text-[11px] font-bold uppercase tracking-wider text-cobalt hover:text-crimson focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">VER TODAS ›</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Collection 1 -->
+            <button type="button" data-collection-cat="Aire libre" class="group text-left bg-cutout/55 hover:bg-cutout transition-colors p-5 sm:p-6 flex flex-col gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+              <div class="relative h-32 w-full flex items-center justify-center">
+                <div class="absolute left-1/2 top-2 w-24 h-24 -translate-x-[calc(50%+44px)] -rotate-6 stamp-frame">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDdVNkpYASnd3gx2K_n-ih69yKBe7rhRJYqfMvGIeVhhWMIx298Jlns1h85o-yrMkPykIeXFiyIHDnel-a2a1YJNuBY1IXyfrQZwHIYGmtFK4JNhVWWsvIHQdCfgV0YWPmaR5ig8RifXfKDSSCBbtWU_kxHWLl4XznAkEsRBhX0WLftkZl-Nsyh5bVhbvuy84MSouatW0njChtQaS8enjSfsuDdQjcA9JAdbJJpBuHtiCHwpS-Yp9e_pO4e" alt class="w-full h-full object-cover stamp-cut" data-stitch-original-src="0582ef2df1c53d7f===../../uploads/image-b7ac23.png">
+                </div>
+                <div class="absolute left-1/2 top-2 w-24 h-24 -translate-x-[calc(50%-44px)] rotate-6 stamp-frame">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBHCYtLHGp9AoNz_9ASbIUAiAu-HwN1RjYrHLmpNrWIpjU40qU5VJiKUUAONx582rHHN_-I05A3IL1PEq4eJooSL0DFD0BOoOAxT3Y0i5eviHDLLsNuYodNOfkEaxwixJqWd126rc7VDP-MIQKdpekz5Z6v9yPNKEh0cWP_rQATowOtZ3M9OLqI9KWxji4e_unC9EatLZQEKBYY6_LquM2PTNo8mqKEG-gPdsPXQ9TqPCMHa3_P2B-pKBIh" alt class="w-full h-full object-cover stamp-cut" data-stitch-original-src="6ac5f57b2461c6f2===../../uploads/image-290b45.png">
+                </div>
+                <div class="relative z-10 w-28 h-28 stamp-frame group-hover:scale-105 transition-transform">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrCKuoSGCF5WerS-b9ngYOHpWofwNh8SCYq8NxfIczF3uzJ7YcIcAbjpVCGzNNHjo2PIGR_jF4ItyHBhu6OOmtgHaBP-5ArSKmRIh1Mgv79e8ZX88bBuj5wxGEAoeHuhoyz6cWZfACqnfvJ7OCZfzma19uiptjC1k9LcZVpUr4jLEBdCKKXuKJdofJGU0WTva6ppHOSLZCRb6YodAG630pd4o3YDR-Kst-XYnt5artfptkcvZdz2i52dMdTt" alt="Finde al aire libre en todo el país" class="w-full h-full object-cover stamp-cut" data-stitch-original-src="2fa7e6779420452c===../../uploads/bariloche-a3c95d.jpg">
+                </div>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <h4 class="font-display font-black text-sm sm:text-base uppercase text-charcoal group-hover:text-crimson transition-colors">
+                  Finde al aire libre en todo el país
+                </h4>
+                <p class="text-xs text-charcoal/80 leading-relaxed">
+                  Caminatas guiadas, lecturas frente al mar y encuentros gratuitos en plazas, parques y senderos de Argentina.
+                </p>
+              </div>
+            </button>
+
+            <!-- Collection 2 -->
+            <button type="button" data-collection-cat="Música" class="group text-left bg-cutout/55 hover:bg-cutout transition-colors p-5 sm:p-6 flex flex-col gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+              <div class="relative h-32 w-full flex items-center justify-center">
+                <div class="absolute left-1/2 top-2 w-24 h-24 -translate-x-[calc(50%+44px)] -rotate-6 stamp-frame">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrB89-vdqXBmPSiZq3U_AhY3ZFugck2YdE7zof0KQ4mkfA68HveTbXJf81l7pNkr01NrHoRqkT4IvhCrOoGQzwa3O5TVwvvngL6k2LbhhsiJAUzQTu8ewAWrVTSCb2f-GGrSAZLTM1Dmb8gj1pcX2sHbk_UmdZIwIt0dNODZb8M09hL39ZGp1mq0yYZWIiwE92Zj6gRgsgS_iTEWO5F2W9GtKFIhJxZUM-z1SgFTpslK159JHE1EP73o3x_uhnFi" alt class="w-full h-full object-cover stamp-cut" data-stitch-original-src="0b09ff7043c8bbeb===../../images/event_cinema_mendoza.jpg">
+                </div>
+                <div class="absolute left-1/2 top-2 w-24 h-24 -translate-x-[calc(50%-44px)] rotate-6 stamp-frame">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBjsmz9I-G0-GSovooStqO_GUd_TQWOFfCdqA2yoWnfCypchp9voVp1fY-PdmxxOUdJ8OUJx1L31MisCT21tV2ut45gycDMcOSIuIKNsWEnm7OijSD-3q3pBY7pL7T9vnRKqB8dONyUO4Wf1ZeFn9eXKTXfvky6hHKvAtEkA1w_wXZqM3qjrjV0EuyCrj-NDDV2EfK6DjMA-0POg4p77D5Blp8IlA3cW4vau6XZmIrkH_cMJNOrhB8VW0I" alt class="w-full h-full object-cover stamp-cut" data-stitch-original-src="9b55255247a18a09===../../uploads/santelmo-caba-252d9f.webp">
+                </div>
+                <div class="relative z-10 w-28 h-28 stamp-frame group-hover:scale-105 transition-transform">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrASwbZ_UxrfiTfyK4BKsy09WzgqEr5qOIMuvFKbiLv2TA3Oxx-0pak2cF2j-GdtFUpDf30ZNiOL4MkBtWc4WgzPExdauv63EaNZa2-wiLPJviAnpDjMkJxjnR6joqlsLoQZaECECOCOYyP8vjBYXlLCaj6J-47ns3Yz60_gqS87NYXlMkmGrHr3WP3ZyL3PYuSyCWkXB1bP_a7QD8Sq66DpWqwpc2851JXut4UOG4MIe2L8orofr8KubFw8LmpF2pj2OA" alt="Ciclos de música, cine y teatro" class="w-full h-full object-cover stamp-cut" data-stitch-original-src="25e4781a8c2fb9da===../../images/event_percussion_cordoba.jpg">
+                </div>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <h4 class="font-display font-black text-sm sm:text-base uppercase text-charcoal group-hover:text-crimson transition-colors">
+                  Ciclos de música, cine y teatro
+                </h4>
+                <p class="text-xs text-charcoal/80 leading-relaxed">
+                  Recitales en anfiteatros, proyecciones bajo las estrellas y jam sessions abiertas para disfrutar sin entrada.
+                </p>
+              </div>
+            </button>
+
+            <!-- Collection 3 -->
+            <button type="button" data-collection-cat="Talleres" class="group text-left bg-cutout/55 hover:bg-cutout transition-colors p-5 sm:p-6 flex flex-col gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+              <div class="relative h-32 w-full flex items-center justify-center">
+                <div class="absolute left-1/2 top-2 w-24 h-24 -translate-x-[calc(50%+44px)] -rotate-6 stamp-frame">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrDxzpAhV__OjhUwjVavB8ETwfjPQ1gNp_7hGLykt7MuYGz2o1fOeMDoSYi6fkppbjSfORLye4PzPQM3k1EfHVmD-LBQH2zokgtmiETUM2yIKx5v-Dwr4HpN60Wr-lagtddx6Dm2Sel6JLqoqHRG2J4_ZZtTkFRFB8mdWFDI0yVKBScaD96OFqZLpFBQPiDUZV38c7c_PoYvzM8fFDbQLLUEoU-VLuXzkhNkTAzDa1hyvhND4_N3RdcaJKwV" alt class="w-full h-full object-cover stamp-cut" data-stitch-original-src="24dfe4cfe8c0d3ac===../../uploads/proposito-a9293e.jpg">
+                </div>
+                <div class="absolute left-1/2 top-2 w-24 h-24 -translate-x-[calc(50%-44px)] rotate-6 stamp-frame">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrA7aYT2cYhVeYv95GFupwgEpA3rtaJVx7ZwUj3neNt5MIqaukv2YQwTTu1GG-4RPdnsTVIpgIcRO4V-eCmPGPi317kR11HGFHmYytVqFtNV0Ej1nqkpabRKFbTsXESuvpYK0ARGEJetyWLvC9B-XLKkFKfsSqY29ul_D28gxSKRVHMhXuX2TONSjc3u2ZQIzyYB71V6OYsKVoJmtKbAx2ZGdaaHmJiegXT2WNPuzl1IDbSwyH35B_pgYFWS" alt class="w-full h-full object-cover stamp-cut" data-stitch-original-src="571fcccf40fa64ca===../../uploads/image-bb456f.png">
+                </div>
+                <div class="relative z-10 w-28 h-28 stamp-frame group-hover:scale-105 transition-transform">
+                  <img src="https://lh3.googleusercontent.com/aida/ALJJyrBf-I3jqOVpzD-zC5rjRu5YCwF1_ZZ4NhjESUGtqBYWreTKDWKbmhoAr7iQnP0n06cHoM8zU3baxbPaow0M4GElBlkN7bEtFLdRzr_CtFQLYkcmLSE0Se2nFe2IB3oSbKNyrzzcjSz94orL9r_o-Llk-MT3IvkxiQVVkcB4VsXYwkCmLNtiBUMlTh9ZQmUxoNVEYVH3wBqJmHC09RUUq1uUYPAmUODLsa2Oj0cjg0tVJudia1vZY2XrQxs4L7IYoFdyr6Lz" alt="Talleres y ferias de entrada libre" class="w-full h-full object-cover stamp-cut" data-stitch-original-src="eb3fb15d53e8cf83===../../images/event_printmaking_rosario.jpg">
+                </div>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <h4 class="font-display font-black text-sm sm:text-base uppercase text-charcoal group-hover:text-crimson transition-colors">
+                  Talleres y ferias de entrada libre
+                </h4>
+                <p class="text-xs text-charcoal/80 leading-relaxed">
+                  Laboratorios de serigrafía, muestras fotográficas y ferias barriales curadas por espacios culturales locales.
+                </p>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- BAND 4: FOOTER (MATCHING REFERENCE LAYOUT IN ENTREA LIGHT ZINE PALETTE) -->
+        <footer id="como-funciona" class="bg-sheet border-t border-charcoal/10 px-5 sm:px-8 lg:px-10 py-10 sm:py-12 flex flex-col gap-8">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-charcoal/10 items-start">
+            <div class="md:col-span-6 flex flex-col gap-3 max-w-sm">
+              <p class="font-display font-bold text-sm uppercase text-charcoal">Recibí la agenda gratuita semanal</p>
+              <form id="footer-newsletter-form" class="flex items-center bg-canvas/45 px-3.5 py-2 gap-2">
+                <input type="email" aria-label="Correo electrónico para novedades" placeholder="Tu correo electrónico" class="flex-1 bg-transparent border-0 text-xs sm:text-sm text-charcoal placeholder:text-charcoal/55 focus:ring-0 py-1.5">
+                <button type="submit" aria-label="Enviar correo" class="w-8 h-8 rounded-full bg-crimson text-sheet flex items-center justify-center font-bold text-sm hover:bg-cobalt transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">→</button>
+              </form>
+            </div>
+
+            <div class="md:col-span-6 grid grid-cols-2 gap-6 text-xs">
+              <div class="flex flex-col gap-2">
+                <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-crimson">EXPLORAR</span>
+                <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-charcoal/85 font-semibold">
+                  <a href="#proximas" class="hover:text-cobalt">Próximas</a>
+                  <a href="#colecciones" class="hover:text-cobalt">Colecciones</a>
+                  <a href="#agenda" class="hover:text-cobalt">Agenda</a>
+                </div>
+              </div>
+              <div class="flex flex-col gap-2">
+                <span class="font-mono text-[10px] font-bold uppercase tracking-widest text-crimson">ENTREA AR</span>
+                <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-charcoal/85 font-semibold">
+                  <button type="button" data-auth-trigger="login" class="hover:text-cobalt text-left">Iniciar sesión</button>
+                  <button type="button" data-auth-trigger="signup" class="hover:text-cobalt text-left">Crear cuenta</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-charcoal/70 leading-relaxed">
+            Entrea Argentina — Organizadores registrados y curaduría abierta para descubrir actividades culturales gratuitas en las 24 provincias sin necesidad de crear cuenta.
+          </p>
+        </footer>
+      </section>
+    </main>
+
+    <!-- AUTH MODAL -->
+    <div id="auth-modal" class="fixed inset-0 z-50 bg-charcoal/60 flex items-center justify-center p-4" hidden role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+      <div class="w-full max-w-md bg-sheet p-6 sm:p-7 shadow-xl flex flex-col gap-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span class="font-mono text-[11px] font-bold text-crimson uppercase">CUENTA OPCIONAL</span>
+            <h3 id="auth-modal-title" class="font-display font-black text-xl text-charcoal uppercase mt-1">Ingresá a Entrea</h3>
+          </div>
+          <button id="close-auth-modal" type="button" aria-label="Cerrar ventana" class="px-3 py-1.5 min-h-[36px] bg-canvas font-mono text-xs font-bold hover:bg-charcoal hover:text-sheet focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">×</button>
+        </div>
+        <p class="text-xs sm:text-sm text-charcoal/85">Explorá todo el país sin registrarte. Creá una cuenta para guardar actividades o publicar como organizador.</p>
+        <input type="email" aria-label="Correo electrónico" placeholder="tu@correo.com.ar" class="bg-canvas/35 border-0 px-3.5 py-3 min-h-[44px] text-sm focus:ring-2 focus:ring-crimson">
+        <button type="button" class="w-full py-3 min-h-[44px] bg-crimson text-sheet font-display font-bold text-xs uppercase tracking-wider hover:bg-cobalt transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson focus-visible:ring-offset-2">Continuar</button>
+        <button id="continue-guest-btn" type="button" class="w-full py-2.5 min-h-[44px] bg-canvas text-charcoal text-xs font-semibold hover:bg-charcoal hover:text-sheet transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">Seguir explorando sin cuenta</button>
+      </div>
+    </div>
+  </div>
+
+  <script data-stitch-original-script="3de47ffe9beaacf6===../../images/event_astronomy_salta.jpg|||9b55255247a18a09===../../uploads/santelmo-caba-252d9f.webp|||167940ecd2e2fb04===../../images/event_feria_bariloche.jpg|||25e4781a8c2fb9da===../../images/event_percussion_cordoba.jpg|||0b09ff7043c8bbeb===../../images/event_cinema_mendoza.jpg|||f6f68e409f936c56===../../images/region_norte_tucuman.jpg|||eb3fb15d53e8cf83===../../images/event_printmaking_rosario.jpg|||065a631ccf3572ba===../../uploads/mardelplata-56a770.webp|||24dfe4cfe8c0d3ac===../../uploads/proposito-a9293e.jpg|||571fcccf40fa64ca===../../uploads/image-bb456f.png|||0582ef2df1c53d7f===../../uploads/image-b7ac23.png|||6ac5f57b2461c6f2===../../uploads/image-290b45.png|||2fa7e6779420452c===../../uploads/bariloche-a3c95d.jpg|||e355c1fdacb73fa4===../../images/event_architecture_caba.jpg|||3325c829c1ef919c===../../images/region_atlantico_mardelplata.jpg">
+    (function () {
+      const EVENTS = [
+        { id: 1, title: "Observación astronómica", dateLabel: "HOY 20H", dateGroup: "today", dateOrder: 1, addedOrder: 1, city: "Salta", province: "Salta", category: "Ciencia y charlas", source: "Organizador local", registration: "Cupo libre", image: "https://lh3.googleusercontent.com/aida/ALJJyrCtIjP3kv4YSm8aCWlWXg29UVZApAw7Ola5d_vIN9_GSWb0aHUtLHdc45rboRsc0kjurLrOBBI0oEAAm0ih46CjJta0lPIz64qAlo0ViJW6RrxDT0fd45SybF8J9NxIm_nqbEPo3xEdntM91FyeRjQ7EeRdAcC5ehGks4C3yFbHCOUB6OcG9m3jXUm-wO84bDHBYBg83tUwwAR75_9SP1GzR-YQa8EzCC1nlffnaXHarAR8rH201-2JrIZVs_FO1A" },
+        { id: 2, title: "Caminata por San Telmo", dateLabel: "MAÑ 10H", dateGroup: "tomorrow", dateOrder: 2, addedOrder: 2, city: "CABA", province: "Buenos Aires", category: "Aire libre", source: "Curaduría Entrea", registration: "Entrada libre", image: "https://lh3.googleusercontent.com/aida/ALJJyrBjsmz9I-G0-GSovooStqO_GUd_TQWOFfCdqA2yoWnfCypchp9voVp1fY-PdmxxOUdJ8OUJx1L31MisCT21tV2ut45gycDMcOSIuIKNsWEnm7OijSD-3q3pBY7pL7T9vnRKqB8dONyUO4Wf1ZeFn9eXKTXfvky6hHKvAtEkA1w_wXZqM3qjrjV0EuyCrj-NDDV2EfK6DjMA-0POg4p77D5Blp8IlA3cW4vau6XZmIrkH_cMJNOrhB8VW0I" },
+        { id: 3, title: "Feria patagónica", dateLabel: "MAÑ 17H", dateGroup: "tomorrow", dateOrder: 3, addedOrder: 4, city: "Bariloche", province: "Río Negro", category: "Ferias y diseño", source: "Organizador local", registration: "Acceso libre", image: "https://lh3.googleusercontent.com/aida/ALJJyrBJ6hSrxX97FjOWMC25Q5KyybL4IgaB5JZJBtXvz5xvk_PQoioC8T5cYobQhYYNCw1z2EbISnL9Oi-k_7eoUxzyalzfbLJey3wYX4ej892c3GCzrplgg7IHg65R0tMSv5GXztZm0xKsemklM3FKp0-y2iHQB8ENoG_yX8XCLRqsSQs0G7NF9qTcUeKUbyp0iAfr5v3Si2VTYHY-omNOLy6VV1g7pHDHs-Xgw1LIbHQS6aCkv3X0EcKUTUodwZTnhw" },
+        { id: 4, title: "Círculo de percusión en el Parque Sarmiento", dateLabel: "SÁB 19H", dateGroup: "weekend", dateOrder: 4, addedOrder: 3, city: "Córdoba", province: "Córdoba", category: "Música", source: "Organizador local", registration: "Entrada libre", image: "https://lh3.googleusercontent.com/aida/ALJJyrASwbZ_UxrfiTfyK4BKsy09WzgqEr5qOIMuvFKbiLv2TA3Oxx-0pak2cF2j-GdtFUpDf30ZNiOL4MkBtWc4WgzPExdauv63EaNZa2-wiLPJviAnpDjMkJxjnR6joqlsLoQZaECECOCOYyP8vjBYXlLCaj6J-47ns3Yz60_gqS87NYXlMkmGrHr3WP3ZyL3PYuSyCWkXB1bP_a7QD8Sq66DpWqwpc2851JXut4UOG4MIe2L8orofr8KubFw8LmpF2pj2OA" },
+        { id: 5, title: "Cine cuyano bajo las estrellas", dateLabel: "DOM 21H", dateGroup: "weekend", dateOrder: 5, addedOrder: 5, city: "Mendoza", province: "Mendoza", category: "Cine y teatro", source: "Curaduría Entrea", registration: "Gratuita", image: "https://lh3.googleusercontent.com/aida/ALJJyrB89-vdqXBmPSiZq3U_AhY3ZFugck2YdE7zof0KQ4mkfA68HveTbXJf81l7pNkr01NrHoRqkT4IvhCrOoGQzwa3O5TVwvvngL6k2LbhhsiJAUzQTu8ewAWrVTSCb2f-GGrSAZLTM1Dmb8gj1pcX2sHbk_UmdZIwIt0dNODZb8M09hL39ZGp1mq0yYZWIiwE92Zj6gRgsgS_iTEWO5F2W9GtKFIhJxZUM-z1SgFTpslK159JHE1EP73o3x_uhnFi" },
+        { id: 6, title: "Arte textil en patio colonial", dateLabel: "SÁB 17H", dateGroup: "weekend", dateOrder: 6, addedOrder: 6, city: "Tucumán", province: "Tucumán", category: "Ferias y diseño", source: "Curaduría Entrea", registration: "Entrada libre", image: "https://lh3.googleusercontent.com/aida/ALJJyrDeUSmyF-B4KTar8pV8ZWVBtjIKbpTRDQI7omx94-eJYmfV0bnz6zWB-Kh0NrM0Hh5lHztUnTXa_Xs81U6rIbkIlmUBkL4NvCFb_J807_nmIbcKNYMdZY8EAHAuUNR1Z3c6OZ6Bwys99ThCLVliev8A2WpUb57AFKIQDVVnV4ASXUxd-iMu16AkaBQHMQ9qtpMFXnNtWIgWjZXCdiEJVFkzVxlmjiNhGgfNremIXXsrsF1M7FkWPWHwDzdpBUZ5MQ" },
+        { id: 7, title: "Serigrafía y fanzines", dateLabel: "SÁB 16H", dateGroup: "weekend", dateOrder: 7, addedOrder: 7, city: "Rosario", province: "Santa Fe", category: "Talleres", source: "Organizador local", registration: "Cupo libre", image: "https://lh3.googleusercontent.com/aida/ALJJyrBf-I3jqOVpzD-zC5rjRu5YCwF1_ZZ4NhjESUGtqBYWreTKDWKbmhoAr7iQnP0n06cHoM8zU3baxbPaow0M4GElBlkN7bEtFLdRzr_CtFQLYkcmLSE0Se2nFe2IB3oSbKNyrzzcjSz94orL9r_o-Llk-MT3IvkxiQVVkcB4VsXYwkCmLNtiBUMlTh9ZQmUxoNVEYVH3wBqJmHC09RUUq1uUYPAmUODLsa2Oj0cjg0tVJudia1vZY2XrQxs4L7IYoFdyr6Lz" },
+        { id: 8, title: "Lectura frente al mar", dateLabel: "MIÉ 18H", dateGroup: "week", dateOrder: 8, addedOrder: 8, city: "Mar del Plata", province: "Buenos Aires", category: "Aire libre", source: "Curaduría Entrea", registration: "Sin inscripción", image: "https://lh3.googleusercontent.com/aida/ALJJyrCah2nTO0A-WLcmd9D6PQGERX64EbDhgX6oeVVhjRoCP94iaYRMsbJUxpuMk-gBhDsOoOFKmKOgdtR_TDhAp-4yT9oY-VN6nDRfxSMlMOTdwrvbuPDgbS38aqievh11eFIFpCcbzoJY26SLrCCJMJ2ZBmsvP4Z6BAP2kRk9cssp0qWoIdWMBET5ESs-vqfR6gYV2YNFCEFhhjXm_OyWRzwv15M02IkIHrFztyWD1VnAJnD5d6SyNIvZ5Mc" },
+        { id: 9, title: "Feria barrial abierta", dateLabel: "JUE 15H", dateGroup: "week", dateOrder: 9, addedOrder: 9, city: "CABA", province: "Buenos Aires", category: "Ferias y diseño", source: "Organizador local", registration: "Entrada libre", image: "https://lh3.googleusercontent.com/aida/ALJJyrDxzpAhV__OjhUwjVavB8ETwfjPQ1gNp_7hGLykt7MuYGz2o1fOeMDoSYi6fkppbjSfORLye4PzPQM3k1EfHVmD-LBQH2zokgtmiETUM2yIKx5v-Dwr4HpN60Wr-lagtddx6Dm2Sel6JLqoqHRG2J4_ZZtTkFRFB8mdWFDI0yVKBScaD96OFqZLpFBQPiDUZV38c7c_PoYvzM8fFDbQLLUEoU-VLuXzkhNkTAzDa1hyvhND4_N3RdcaJKwV" },
+        { id: 10, title: "Muestra fotográfica", dateLabel: "VIE 19H", dateGroup: "week", dateOrder: 10, addedOrder: 10, city: "Rosario", province: "Santa Fe", category: "Cine y teatro", source: "Curaduría Entrea", registration: "Entrada libre", image: "https://lh3.googleusercontent.com/aida/ALJJyrA7aYT2cYhVeYv95GFupwgEpA3rtaJVx7ZwUj3neNt5MIqaukv2YQwTTu1GG-4RPdnsTVIpgIcRO4V-eCmPGPi317kR11HGFHmYytVqFtNV0Ej1nqkpabRKFbTsXESuvpYK0ARGEJetyWLvC9B-XLKkFKfsSqY29ul_D28gxSKRVHMhXuX2TONSjc3u2ZQIzyYB71V6OYsKVoJmtKbAx2ZGdaaHmJiegXT2WNPuzl1IDbSwyH35B_pgYFWS" },
+        { id: 11, title: "Sendero entre viñedos y cordillera", dateLabel: "SÁB 10H", dateGroup: "weekend", dateOrder: 11, addedOrder: 11, city: "Mendoza", province: "Mendoza", category: "Aire libre", source: "Organizador local", registration: "Entrada libre", image: "https://lh3.googleusercontent.com/aida/ALJJyrDdVNkpYASnd3gx2K_n-ih69yKBe7rhRJYqfMvGIeVhhWMIx298Jlns1h85o-yrMkPykIeXFiyIHDnel-a2a1YJNuBY1IXyfrQZwHIYGmtFK4JNhVWWsvIHQdCfgV0YWPmaR5ig8RifXfKDSSCBbtWU_kxHWLl4XznAkEsRBhX0WLftkZl-Nsyh5bVhbvuy84MSouatW0njChtQaS8enjSfsuDdQjcA9JAdbJJpBuHtiCHwpS-Yp9e_pO4e" },
+        { id: 12, title: "Ruta de cardones", dateLabel: "DOM 11H", dateGroup: "weekend", dateOrder: 12, addedOrder: 12, city: "Salta", province: "Salta", category: "Aire libre", source: "Curaduría Entrea", registration: "Entrada libre", image: "https://lh3.googleusercontent.com/aida/ALJJyrBHCYtLHGp9AoNz_9ASbIUAiAu-HwN1RjYrHLmpNrWIpjU40qU5VJiKUUAONx582rHHN_-I05A3IL1PEq4eJooSL0DFD0BOoOAxT3Y0i5eviHDLLsNuYodNOfkEaxwixJqWd126rc7VDP-MIQKdpekz5Z6v9yPNKEh0cWP_rQATowOtZ3M9OLqI9KWxji4e_unC9EatLZQEKBYY6_LquM2PTNo8mqKEG-gPdsPXQ9TqPCMHa3_P2B-pKBIh" },
+        { id: 13, title: "Encuentro en el Centro Cívico", dateLabel: "SÁB 18H", dateGroup: "weekend", dateOrder: 13, addedOrder: 13, city: "Bariloche", province: "Río Negro", category: "Aire libre", source: "Organizador local", registration: "Entrada libre", image: "https://lh3.googleusercontent.com/aida/ALJJyrCKuoSGCF5WerS-b9ngYOHpWofwNh8SCYq8NxfIczF3uzJ7YcIcAbjpVCGzNNHjo2PIGR_jF4ItyHBhu6OOmtgHaBP-5ArSKmRIh1Mgv79e8ZX88bBuj5wxGEAoeHuhoyz6cWZfACqnfvJ7OCZfzma19uiptjC1k9LcZVpUr4jLEBdCKKXuKJdofJGU0WTva6ppHOSLZCRb6YodAG630pd4o3YDR-Kst-XYnt5artfptkcvZdz2i52dMdTt" },
+        { id: 14, title: "Recorrido arquitectónico", dateLabel: "MAR 17H", dateGroup: "week", dateOrder: 14, addedOrder: 14, city: "La Plata", province: "Buenos Aires", category: "Aire libre", source: "Organizador local", registration: "Entrada libre", image: "https://lh3.googleusercontent.com/aida/ALJJyrAiBqb-atao8EJKnMPC0sLSB4TBk69e7Npg3UmoXmXGRoURX35J14ltGYphBWjGOfqa8W-C2maSCBis3JpRocd1e2uJf_nm7mmxPOmMKqdqjLEpxDN8jlV6Dp_ZdFEcdRmXUEPMtbeLSeP8JaixGQ8BPOiwt4walJ7UFTi0JjsiujQd9-pcsDo3HeDbS9NRlcpZjEJkv6PjM_lN78w3Npd_dQsOdrSzwZ3CFQ9DE2Hk3wY8iPGhETjIsmGRAgmn02qO6g" },
+        { id: 15, title: "Costa atlántica al atardecer", dateLabel: "MIÉ 19H", dateGroup: "week", dateOrder: 15, addedOrder: 15, city: "Mar del Plata", province: "Buenos Aires", category: "Música", source: "Curaduría Entrea", registration: "Entrada libre", image: "https://lh3.googleusercontent.com/aida/ALJJyrAOESQBPal0QA7MKzDIcY-8Ub0q3XqARZZbGdSiVrQd0vQLmd9bFkg41uBZLy1xtCrFHf4nJEl3crFzoe3aWMdBLvaztwoRxeFPrulR1BV5l853cj_ih438QbTUjLVMdU9SSlRYh1BBq_tdb4zjVvZJpembnTqjiSIeHDmErIxOe7YyofnS797KoBoS12nsMdfGVfcBb73OogXi67-sHd4j6wJ2dq7gVjTtjKjhJ83PME7OfOeWsDAuUEgGCqDY_BFcHsm0QxDo" }
+      ];
+
+      const STAMP_SLOTS = [
+        { span: "col-span-1 sm:col-span-3 lg:col-span-2", height: "h-[200px] sm:h-[225px]", bg: "bg-sheet text-charcoal", meta: "text-crimson" },
+        { span: "col-span-1 sm:col-span-3 lg:col-span-2", height: "h-[200px] sm:h-[225px]", bg: "bg-cobalt text-sheet", meta: "text-sand" },
+        { span: "col-span-1 sm:col-span-3 lg:col-span-3", height: "h-[200px] sm:h-[225px]", bg: "bg-sheet text-charcoal", meta: "text-cobalt" },
+        { span: "col-span-1 sm:col-span-3 lg:col-span-5", height: "h-[200px] sm:h-[225px]", bg: "bg-sheet text-charcoal", meta: "text-crimson" },
+        { span: "col-span-2 sm:col-span-4 lg:col-span-4", height: "h-[200px] sm:h-[225px]", bg: "bg-sheet text-charcoal", meta: "text-cobalt" },
+        { span: "col-span-1 sm:col-span-2 lg:col-span-3", height: "h-[200px] sm:h-[225px]", bg: "bg-cobalt text-sheet", meta: "text-sand" },
+        { span: "col-span-1 sm:col-span-3 lg:col-span-2", height: "h-[200px] sm:h-[225px]", bg: "bg-sheet text-charcoal", meta: "text-crimson" },
+        { span: "col-span-2 sm:col-span-3 lg:col-span-3", height: "h-[200px] sm:h-[225px]", bg: "bg-sheet text-charcoal", meta: "text-cobalt" },
+        { span: "col-span-1 sm:col-span-2 lg:col-span-2", height: "h-[200px] sm:h-[225px]", bg: "bg-sheet text-charcoal", meta: "text-crimson" },
+        { span: "col-span-1 sm:col-span-4 lg:col-span-3", height: "h-[200px] sm:h-[225px]", bg: "bg-crimson text-sheet", meta: "text-sheet/90" },
+        { span: "col-span-2 sm:col-span-4 lg:col-span-4", height: "h-[200px] sm:h-[225px]", bg: "bg-sheet text-charcoal", meta: "text-cobalt" },
+        { span: "col-span-2 sm:col-span-2 lg:col-span-3", height: "h-[200px] sm:h-[225px]", bg: "bg-sand text-charcoal", meta: "text-charcoal/80" },
+        { span: "col-span-2 sm:col-span-2 lg:col-span-4", height: "h-[150px] sm:h-[165px]", bg: "bg-sand text-charcoal", meta: "text-charcoal/80" },
+        { span: "col-span-1 sm:col-span-2 lg:col-span-4", height: "h-[150px] sm:h-[165px]", bg: "bg-sheet text-charcoal", meta: "text-cobalt" },
+        { span: "col-span-1 sm:col-span-2 lg:col-span-4", height: "h-[150px] sm:h-[165px]", bg: "bg-cobalt text-sheet", meta: "text-sand" }
+      ];
+
+      const state = { query: "", date: "all", category: "all", city: "all", scope: "country", sort: "relevance" };
+      let currentItems = [...EVENTS];
+
+      const stageEl = document.getElementById("carousel-stage");
+      const gridEl = document.getElementById("carousel-grid");
+      const emptyEl = document.getElementById("feed-empty");
+      const activeRowEl = document.getElementById("active-filters-row");
+      const activeChipsEl = document.getElementById("active-filters-chips");
+      const heroInput = document.getElementById("hero-search-input");
+      const heroLoc = document.getElementById("hero-location-select");
+      const filterDate = document.getElementById("filter-date");
+      const filterCategory = document.getElementById("filter-category");
+      const filterCity = document.getElementById("filter-city");
+
+      const DATE_LABELS = { today: "Hoy", tomorrow: "Mañana", weekend: "Este finde", week: "Próximos 7 días" };
+
+      function syncControls() {
+        heroLoc.value = state.city;
+        filterCity.value = state.city;
+        filterDate.value = state.date;
+        filterCategory.value = state.category;
+        const navLoc = document.getElementById("nav-location-label");
+        if (navLoc) navLoc.textContent = (state.city === "all" ? "Toda Argentina" : state.city).toUpperCase();
+        document.querySelectorAll(".scope-btn").forEach((btn) => {
+          const active = btn.dataset.scope === state.scope;
+          btn.classList.toggle("bg-cobalt", active);
+          btn.classList.toggle("text-sheet", active);
+          btn.classList.toggle("bg-canvas/60", !active);
+          btn.classList.toggle("text-charcoal", !active);
+        });
+      }
+
+      function renderActiveFilters() {
+        const list = [];
+        if (state.query.trim()) list.push({ k: "query", l: `Búsqueda: ${state.query.trim()}` });
+        if (state.date !== "all") list.push({ k: "date", l: DATE_LABELS[state.date] || state.date });
+        if (state.category !== "all") list.push({ k: "category", l: state.category });
+        if (state.city !== "all") list.push({ k: "city", l: state.city });
+        if (!list.length) { activeRowEl.hidden = true; activeChipsEl.innerHTML = ""; return; }
+        activeRowEl.hidden = false;
+        activeChipsEl.innerHTML = list.map((c) => `
+          <button type="button" data-rm="${c.k}" aria-label="Quitar filtro ${c.l}" class="px-3 py-1.5 min-h-[32px] bg-cobalt text-sheet text-[11px] font-mono font-bold hover:bg-crimson transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">${c.l} ×</button>
+        `).join("");
+      }
+
+      function renderCarousel() {
+        if (!currentItems.length) return;
+        gridEl.innerHTML = currentItems.map((ev, idx) => {
+          const slot = STAMP_SLOTS[idx % STAMP_SLOTS.length];
+          return `
+            <button type="button" data-save-event="${ev.title}" aria-label="${ev.title} en ${ev.city}" class="group text-left ${slot.span} ${slot.height} stamp-frame focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crimson">
+              <div class="w-full h-full p-2.5 flex flex-col justify-between gap-2 stamp-cut ${slot.bg} transition-transform duration-200 group-hover:scale-[1.02]">
+                <div class="flex-1 min-h-0 overflow-hidden bg-charcoal relative">
+                  <img src="${ev.image}" alt="${ev.title}" class="w-full h-full object-cover" />
+                </div>
+                <div class="flex flex-col gap-0.5 leading-none">
+                  <span class="font-mono text-[9px] font-bold uppercase tracking-wider ${slot.meta} truncate">${ev.city} · ${ev.dateLabel}</span>
+                  <span class="font-display font-black text-[11px] sm:text-xs uppercase tracking-tight truncate">${ev.title}</span>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join("");
+      }
+
+      function renderFeed() {
+        syncControls();
+        renderActiveFilters();
+        currentItems = EVENTS.filter((ev) => {
+          if (state.query.trim() && !`${ev.title} ${ev.city} ${ev.province} ${ev.category}`.toLowerCase().includes(state.query.toLowerCase())) return false;
+          if (state.date !== "all" && ev.dateGroup !== state.date) return false;
+          if (state.category !== "all" && ev.category !== state.category) return false;
+          if (state.city !== "all" && state.scope === "city" && ev.city !== state.city) return false;
+          if (state.city !== "all" && state.scope === "province") {
+            const t = EVENTS.find((x) => x.city === state.city);
+            if (t && ev.province !== t.province) return false;
+          }
+          return true;
+        }).sort((a, b) => {
+          if (state.sort === "upcoming" || state.sort === "nearest") return a.dateOrder - b.dateOrder;
+          if (state.sort === "recent") return a.addedOrder - b.addedOrder;
+          if (state.city !== "all") {
+            const am = a.city === state.city ? 0 : 1;
+            const bm = b.city === state.city ? 0 : 1;
+            if (am !== bm) return am - bm;
+          }
+          return a.dateOrder - b.dateOrder;
+        });
+
+        if (!currentItems.length) {
+          stageEl.hidden = true;
+          emptyEl.hidden = false;
+          return;
+        }
+        emptyEl.hidden = true;
+        stageEl.hidden = false;
+        renderCarousel();
+      }
+
+      document.getElementById("hero-search-form").addEventListener("submit", (e) => {
+        e.preventDefault(); state.query = heroInput.value; state.city = heroLoc.value;
+        if (state.city !== "all" && state.scope === "country") state.scope = "city";
+        renderFeed();
+      });
+      heroLoc.addEventListener("change", () => { state.city = heroLoc.value; state.scope = state.city === "all" ? "country" : "city"; renderFeed(); });
+      filterCity.addEventListener("change", () => { state.city = filterCity.value; state.scope = state.city === "all" ? "country" : "city"; renderFeed(); });
+      filterDate.addEventListener("change", () => { state.date = filterDate.value; renderFeed(); });
+      filterCategory.addEventListener("change", () => { state.category = filterCategory.value; renderFeed(); });
+      document.getElementById("sort-select").addEventListener("change", (e) => { state.sort = e.target.value; renderFeed(); });
+
+      document.querySelectorAll(".scope-btn").forEach((b) => b.addEventListener("click", () => {
+        state.scope = b.dataset.scope; if (state.scope === "country") state.city = "all"; renderFeed();
+      }));
+      document.querySelectorAll("[data-quick-city]").forEach((b) => b.addEventListener("click", () => {
+        state.city = b.dataset.quickCity; state.scope = "city"; renderFeed();
+        document.getElementById("proximas").scrollIntoView({ behavior: "smooth" });
+      }));
+      document.querySelectorAll("[data-cat-pick]").forEach((b) => b.addEventListener("click", () => {
+        state.category = b.dataset.catPick; renderFeed();
+        document.getElementById("proximas").scrollIntoView({ behavior: "smooth" });
+      }));
+      document.querySelectorAll("[data-collection-cat]").forEach((b) => b.addEventListener("click", () => {
+        state.category = b.dataset.collectionCat;
+        renderFeed();
+        document.getElementById("proximas").scrollIntoView({ behavior: "smooth" });
+      }));
+
+      const CITIES_POOL = ["CABA", "Córdoba", "Rosario", "Mendoza", "Bariloche", "Salta", "Tucumán", "La Plata", "Mar del Plata"];
+      document.getElementById("random-city-btn").addEventListener("click", () => {
+        const pool = CITIES_POOL.filter((c) => c !== state.city);
+        state.city = pool[Math.floor(Math.random() * pool.length)]; state.scope = "city"; renderFeed();
+        document.getElementById("proximas").scrollIntoView({ behavior: "smooth" });
+      });
+
+      activeChipsEl.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-rm]"); if (!b) return;
+        const k = b.dataset.rm;
+        if (k === "query") { state.query = ""; heroInput.value = ""; }
+        if (k === "date") state.date = "all";
+        if (k === "category") state.category = "all";
+        if (k === "city") { state.city = "all"; state.scope = "country"; }
+        renderFeed();
+      });
+
+      function resetAll() {
+        state.query = ""; heroInput.value = ""; state.date = "all"; state.category = "all"; state.city = "all"; state.scope = "country";
+        renderFeed();
+      }
+      document.getElementById("clear-all-filters").addEventListener("click", resetAll);
+      document.getElementById("empty-reset-btn").addEventListener("click", resetAll);
+      document.getElementById("nav-location-btn").addEventListener("click", () => heroLoc.focus());
+
+      function handleNewsletterSubmit(form) {
+        if (!form) return;
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const input = form.querySelector('input[type="email"]');
+          if (input && input.value.trim()) input.value = "";
+          const fb = document.getElementById("newsletter-feedback");
+          if (fb) fb.hidden = false;
+        });
+      }
+      handleNewsletterSubmit(document.getElementById("agenda-newsletter-form"));
+      handleNewsletterSubmit(document.getElementById("footer-newsletter-form"));
+
+      const authModal = document.getElementById("auth-modal");
+      document.addEventListener("click", (e) => {
+        if (e.target.closest("[data-auth-trigger]") || e.target.closest("[data-save-event]")) authModal.hidden = false;
+      });
+      document.getElementById("close-auth-modal").addEventListener("click", () => { authModal.hidden = true; });
+      document.getElementById("continue-guest-btn").addEventListener("click", () => { authModal.hidden = true; });
+
+      renderFeed();
+    })();
+  </script>
+</body></html>
