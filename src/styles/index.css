@@ -1,34 +1,315 @@
-
 @import "tailwindcss";
 
-:root {
-  font-family: Inter, system-ui, sans-serif;
-  color: #111111;
-  background: #ffffff;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@theme {
+  --color-canvas: #edecea;
+  --color-sheet: #ffffff;
+  --color-cutout: #eae4d7;
+  --color-crimson: #a8201a;
+  --color-cobalt: #2a43a6;
+  --color-sand: #e7c591;
+  --color-earth: #754c38;
+  --color-blush: #e5a9b8;
+  --color-slateink: #2b3042;
+  --color-charcoal: #1a1a1a;
+
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Montserrat", sans-serif;
 }
 
-* {
-  box-sizing: border-box;
+@layer base {
+  html {
+    min-width: 320px;
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--color-canvas);
+    color: var(--color-charcoal);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-charcoal);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-crimson);
+    color: var(--color-sheet);
+  }
 }
 
-html {
-  min-width: 320px;
-  min-height: 100%;
-}
+@layer components {
+  /* Borde troquelado de estampilla */
+  .stamp-cut {
+    mask-image:
+      radial-gradient(circle at 0 50%, transparent 4.5px, #000 5px),
+      radial-gradient(circle at 100% 50%, transparent 4.5px, #000 5px),
+      radial-gradient(circle at 50% 0, transparent 4.5px, #000 5px),
+      radial-gradient(circle at 50% 100%, transparent 4.5px, #000 5px);
+    mask-size: 100% 14px, 100% 14px, 14px 100%, 14px 100%;
+    mask-position: left center, right center, center top, center bottom;
+    mask-repeat: repeat-y, repeat-y, repeat-x, repeat-x;
+    mask-composite: intersect;
+  }
 
-body {
-  min-width: 320px;
-  min-height: 100vh;
-  margin: 0;
-}
+  .section-title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 28px;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    text-transform: uppercase;
+    color: var(--color-crimson);
+  }
 
-button,
-input,
-textarea,
-select {
-  font: inherit;
+  .field {
+    min-height: 48px;
+    border: 0;
+    color: var(--color-charcoal);
+  }
+
+  select.field {
+    appearance: none;
+    padding-right: 36px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%231a1a1a' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 8px center;
+    background-repeat: no-repeat;
+    background-size: 24px;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 0 24px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--color-sheet);
+  }
+
+  .button:hover {
+    background: var(--color-charcoal);
+  }
+
+  /*
+   * Navegación: una tira de estampillas unidas por el troquelado.
+   * Todas miden lo mismo: --links es la cantidad de enlaces a la vista, para
+   * que el grupo ocupe el ancho de esa cantidad de estampillas.
+   * Los enlaces aparecen por importancia (data-priority) a medida que entran,
+   * y los que no entran quedan en el menú.
+   */
+  .strip {
+    display: flex;
+    min-height: 58px;
+    background: var(--color-sheet);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .strip-links {
+    position: relative;
+    display: none;
+    flex: var(--links) 1 0;
+  }
+
+  .strip a,
+  .strip button {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    /* Sin margen lateral: sumaría ancho y dejarían de medir lo mismo. */
+    padding: 4px 0;
+    white-space: nowrap;
+  }
+
+  .strip .strip-links a:not([data-priority="1"]),
+  .strip .strip-login {
+    display: none;
+  }
+
+  .strip > * + *::before,
+  .strip-links a + a::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0 auto 0 -3px;
+    width: 6px;
+    background: radial-gradient(circle, var(--color-canvas) 2.4px, transparent 2.9px) center / 6px 11px repeat-y;
+  }
+
+  .strip .strip-brand {
+    background: var(--color-cobalt);
+    color: var(--color-sheet);
+    font: 900 21px/1 var(--font-display);
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+  }
+
+  .strip .strip-signup,
+  .strip-panel .strip-signup {
+    background: var(--color-crimson);
+    color: var(--color-sheet);
+    font-family: var(--font-display);
+    font-weight: 800;
+  }
+
+  .strip-panel .strip-login {
+    background: var(--color-cobalt);
+    color: var(--color-sheet);
+  }
+
+  .strip .strip-signup:hover {
+    background: var(--color-charcoal);
+  }
+
+  .strip .strip-login:hover,
+  .strip .strip-login[aria-current],
+  .strip .strip-toggle:hover {
+    background: var(--color-cutout);
+  }
+
+  .strip a:focus-visible,
+  .strip button:focus-visible,
+  .strip-panel a:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: -9px;
+  }
+
+  [data-tone="sand"] { --tone: var(--color-sand); --tone-text: var(--color-charcoal); }
+  [data-tone="blush"] { --tone: var(--color-blush); --tone-text: var(--color-charcoal); }
+  [data-tone="earth"] { --tone: var(--color-earth); --tone-text: var(--color-sheet); }
+  [data-tone="slateink"] { --tone: var(--color-slateink); --tone-text: var(--color-sheet); }
+  [data-tone="cutout"] { --tone: var(--color-cutout); --tone-text: var(--color-charcoal); }
+
+  .strip-links a:hover,
+  .strip-links a[aria-current] {
+    background: var(--tone);
+    color: var(--tone-text);
+  }
+
+  .strip-panel {
+    display: grid;
+    max-height: calc(100dvh - 100px);
+    overflow-y: auto;
+  }
+
+  .strip-panel a {
+    display: flex;
+    align-items: center;
+    min-height: 60px;
+    padding: 0 28px;
+    background: var(--tone, var(--color-sheet));
+    color: var(--tone-text, var(--color-charcoal));
+    font: 800 19px/1.2 var(--font-display);
+  }
+
+  /* En un celular acostado, la tira fija taparía demasiado. */
+  @media (max-height: 480px) {
+    .site-header {
+      position: static;
+    }
+  }
+
+  /* Con margen de sobra, para que entre aunque la tipografía no haya cargado. */
+  @media (max-width: 413px) {
+    .strip a,
+    .strip button {
+      font-size: 13px;
+    }
+
+    .strip .strip-brand {
+      font-size: 19px;
+    }
+  }
+
+  /* "Crear cuenta" está en la tira; pasa al menú solo si ahí no entra. */
+  .strip-panel .strip-signup {
+    display: none;
+  }
+
+  @media (max-width: 359px) {
+    .strip .strip-signup {
+      display: none;
+    }
+
+    .strip-panel .strip-signup {
+      display: flex;
+    }
+  }
+
+  @media (min-width: 560px) {
+    .strip-links {
+      --links: 1;
+      display: flex;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .strip-panel {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (min-width: 800px) {
+    .strip-links {
+      --links: 2;
+    }
+
+    .strip .strip-links a[data-priority="2"] {
+      display: flex;
+    }
+  }
+
+  @media (min-width: 980px) {
+    .strip-links {
+      --links: 3;
+    }
+
+    .strip .strip-links a[data-priority="3"] {
+      display: flex;
+    }
+  }
+
+  @media (min-width: 1240px) {
+    .strip-links {
+      --links: 5;
+    }
+
+    .strip .strip-links a[data-priority],
+    .strip .strip-login {
+      display: flex;
+    }
+
+    .strip .strip-toggle,
+    .strip-menu {
+      display: none;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .section-title {
+      font-size: 40px;
+    }
+
+    .strip {
+      min-height: 64px;
+    }
+
+    .strip .strip-brand {
+      font-size: 24px;
+    }
+  }
+
 }

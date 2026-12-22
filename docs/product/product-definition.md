@@ -313,7 +313,7 @@ Es un evento cancelado.
 
 #### Completed
 
-El evento pasa automáticamente a `completed` cuando alcanza su fecha y hora de inicio.
+El evento pasa automáticamente a `completed` cuando termina su última fecha.
 
 La transición debe ejecutarse mediante un proceso programado en backend, nunca dependiendo de que alguien visite la página.
 
@@ -324,6 +324,14 @@ La transición debe ejecutarse mediante un proceso programado en backend, nunca 
 - No puede reactivarse.
 
 Los eventos recopilados también deben poder pasar a finalizados sin depender de que exista un perfil organizador vinculado.
+
+### Fechas
+
+Un evento puede ser de un solo día, durar varios días corridos o tener varias fechas sueltas. En todos los casos es un único evento.
+
+### Entrada sin confirmar
+
+Un evento solo puede publicarse cuando se confirmó que es gratuito. Mientras tanto queda en `draft`.
 
 ## 8. Modalidades de participación e inscripción
 
@@ -496,7 +504,9 @@ La ficha debe permitir comprender rápidamente:
 - Cómo participar.
 - Si requiere inscripción.
 - Dónde se gestiona la inscripción.
-- De dónde proviene la información cuando fue recopilada por Entrea.
+- Cuándo se actualizó la información por última vez.
+
+La fuente de los eventos recopilados se registra internamente y no se muestra al público.
 
 La experiencia debe evitar que el usuario necesite registrarse solamente para consultar información pública.
 

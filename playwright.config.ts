@@ -16,7 +16,7 @@ export default defineConfig({
     command: `npm run dev -- --host 127.0.0.1 --port ${port} --strictPort`,
     url: `http://127.0.0.1:${port}`,
     reuseExistingServer: !process.env.CI,
-    // Valores ficticios: los tests E2E actuales no consultan Supabase.
+    // Valores ficticios: los tests E2E simulan las respuestas de Supabase.
     env: {
       VITE_SUPABASE_URL: 'http://127.0.0.1:54321',
       VITE_SUPABASE_PUBLISHABLE_KEY: 'clave-de-prueba-e2e',
